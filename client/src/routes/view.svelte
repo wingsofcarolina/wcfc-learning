@@ -34,17 +34,22 @@
     }
   }
 
+  function toDate(ldt) {
+    return ldt[1] + "/" + ldt[2] + "/" + ldt[0];
+  }
+  function toTime(ldt) {
+    return ldt[3] + ':' + ldt[4];
+  }
   function toDateTime(ldt) {
-    var formattedTime = ldt[1] + "/" + ldt[2] + "/" + ldt[0] + "  " +
-                        ldt[3] + ':' + ldt[4];
-    return formattedTime;
+    return toDate(ldt) + "  " + toTime(ldt);
   }
 </script>
 
 {#if data}
 <h1>{data.title}</h1>
 <div class="presented">Presented on
-    <span id="date">{toDateTime(data.eventDate)}</span>
+    <span id="date">{toDate(data.eventDate)}</span> at
+    <span id="date">{toTime(data.eventDate)}</span>
     by <span id="owner">{data.owner.name}</span>
 </div>
 <div class="description_box">
