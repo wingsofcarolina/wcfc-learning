@@ -152,12 +152,12 @@
 			<version>6.0.3</version>
 			<exclusions>
 				<exclusion>
-			        <groupId>jakarta.annotation</groupId>
-				    <artifactId>jakarta.annotation-api</artifactId>
+					<groupId>jakarta.annotation</groupId>
+					<artifactId>jakarta.annotation-api</artifactId>
 				</exclusion>
 				<exclusion>
-			        <groupId>jakarta.activation</groupId>
-				    <artifactId>jakarta.activation-api</artifactId>
+					<groupId>jakarta.activation</groupId>
+					<artifactId>jakarta.activation-api</artifactId>
 				</exclusion>
 			</exclusions>
 		</dependency>
@@ -230,34 +230,32 @@
 		</pluginManagement>
 
 		<plugins>
-     <plugin>
-        <artifactId>maven-antrun-plugin</artifactId>
-        <executions>
-          <execution>
-            <id>ant-magic</id>
-            <phase>prepare-package</phase>
-            <goals>
-              <goal>run</goal>
-            </goals>
-            <configuration>
-              <tasks>
-              	<exec dir="./client" executable="/usr/local/bin/npx">
-              		<arg value="sapper"/>
-              		<arg value="export"/>
-              	</exec>
-              	<delete dir="target/classes/assets"/>
-              	<copy todir="target/classes/assets">
-				    <fileset dir="client/__sapper__/export">
-				        <include name="**"/>
-				    </fileset>
-				</copy>
-              </tasks>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-
-			<!--
+			<plugin>
+				<artifactId>maven-antrun-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>ant-magic</id>
+						<phase>prepare-package</phase>
+						<goals>
+							<goal>run</goal>
+						</goals>
+						<configuration>
+							<tasks>
+								<exec dir="./client" executable="/usr/local/bin/npx">
+									<arg value="sapper" />
+									<arg value="export" />
+								</exec>
+								<delete dir="target/classes/assets" />
+								<copy todir="target/classes/assets">
+									<fileset dir="client/__sapper__/export">
+										<include name="**" />
+									</fileset>
+								</copy>
+							</tasks>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
 			<plugin>
 				<groupId>pl.project13.maven</groupId>
 				<artifactId>git-commit-id-plugin</artifactId>
@@ -288,7 +286,6 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-jar-plugin</artifactId>
-				<version>3.1.1</version>
 				<configuration>
 					<forceCreation>true</forceCreation>
 					<archive>
@@ -324,7 +321,6 @@
 					</archive>
 				</configuration>
 			</plugin>
-			-->
 			<plugin>
 				<artifactId>maven-clean-plugin</artifactId>
 				<version>3.0.0</version>
@@ -410,7 +406,6 @@
 
 			<plugin>
 				<artifactId>maven-resources-plugin</artifactId>
-				<version>3.1.0</version>
 				<executions>
 					<execution>
 						<id>copy-resources</id>

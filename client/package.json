@@ -1,7 +1,7 @@
 {
-  "name": "McCracken",
-  "version": "0.0.1",
-  "description": "A private pilot oral prep question/answer flash card tool.",
+  "name": "Learning",
+  "version": "0.1",
+  "description": "A learning system for the Wings of Carolina flying club.",
   "scripts": {
     "dev": "sapper dev",
     "build": "sapper build --legacy",
@@ -15,7 +15,9 @@
     "compression": "^1.7.1",
     "pagedown": "^1.1.0",
     "polka": "next",
-    "sirv": "^0.4.0"
+    "simplepicker": "^2.0.1",
+    "sirv": "^0.4.0",
+    "svelte-touch-timepicker": "^1.0.0"
   },
   "devDependencies": {
     "@babel/core": "^7.0.0",

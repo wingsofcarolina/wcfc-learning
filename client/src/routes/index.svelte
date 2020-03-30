@@ -115,6 +115,8 @@
 	<Event id={event.eventId} date={event.eventDate} owner={event.owner} title={event.title} />
 	{/each}
 	</div>
+	{:else}
+	<h2>There are no events scheduled at this time.</h2>
 	{/if}
 
 	<div id="dialog">

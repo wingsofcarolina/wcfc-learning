@@ -18,10 +18,14 @@
     goto("/view");
 	}
 
+  function toDate(ldt) {
+    return ldt[1] + "/" + ldt[2] + "/" + ldt[0];
+  }
+  function toTime(ldt) {
+    return ldt[3] + ':' + ldt[4];
+  }
   function toDateTime(ldt) {
-    var formattedTime = ldt[1] + "/" + ldt[2] + "/" + ldt[0] + "  " +
-                        ldt[3] + ':' + ldt[4];
-    return formattedTime;
+    return toDate(ldt) + "  " + toTime(ldt);
   }
 </script>
 
