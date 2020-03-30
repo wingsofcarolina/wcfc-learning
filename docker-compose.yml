@@ -1,0 +1,25 @@
+version: '3'
+services:
+
+#  server:
+#    container_name: mccracken.server
+#    image: planez.co:5000/mccracken:latest
+#    ports:
+#      - "9320:9320"
+#    environment:
+#      - MODE=DEV
+#    networks:
+#     - mccracken
+
+  mongodb:
+    container_name: mccracken.mongo
+    image: percona/percona-server-mongodb:3.4
+    ports:
+     - "27017:27017"
+    volumes:
+     - ./data/mongo:/data/db
+    networks:
+     - mccracken
+
+networks:
+  mccracken:

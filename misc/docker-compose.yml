@@ -1,0 +1,25 @@
+version: '3'
+services:
+
+  server:
+    container_name: learning.server
+    image: planez.co:5000/wcfc-learning:latest
+    ports:
+      - "9322:9322"
+    volumes:
+      - /var/www/oral.planez.co/images:/opt/app/assets/images
+    environment:
+      - MODE=PROD
+    networks:
+     - learning
+
+  mongodb:
+    container_name: learning.mongo
+    image: percona/percona-server-mongodb:3.4
+    volumes:
+     - ./data/mongo:/data/db
+    networks:
+     - learning
+
+networks:
+  learning:
