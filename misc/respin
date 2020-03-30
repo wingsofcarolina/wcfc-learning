@@ -1,0 +1,7 @@
+#!/bin/bash
+
+. ../.bash_aliases
+
+docker-compose down
+docker_rmi wcfc-learning
+docker-compose up -d

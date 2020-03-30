@@ -1,0 +1,106 @@
+<script>
+  import { onMount } from 'svelte';
+  import { user } from '../store.js'
+	import { goto } from '@sapper/app';
+  import { NotificationDisplay, notifier } from '@beyonk/svelte-notifications'
+
+	export let segment;
+
+	const logout = async () => {
+		const response = await fetch( '/api/user/logout', {
+			method: "post",
+			withCredentials: true,
+			headers: {
+				'Accept': 'application/json'
+			}
+		});
+		user.set(null);
+		goto('/');
+	}
+
+	function username() {
+		var value = $user.email.substring(0, $user.email.indexOf('@'));
+		return value;
+	}
+</script>
+
+<div class="banner">
+  <div style="float:left;padding:10px;padding-right:30px;"><img src=/WCFC-logo.jpg alt="WCFC"></div>
+  <div style="float:right;margin-top:10px;">Wings of Carolina Learning System</div>
+</div>
+<div class="nav">
+	<div class="left"><a class:selected='{segment === undefined}' href='.'>home</a></div>
+  <div class="left"><a class:selected='{segment === "search"}' href='search'>search</a></div>
+  {#if $user && $user.admin == true}
+  <div class="left"><a class:selected='{segment === "manage"}' href='manage'>manage</a></div>
+	{/if}
+	<div class="left"><a class:selected='{segment === "about"}' href='about'>about</a></div>
+	{#if $user && $user.anonymous != true}
+	<div class="right nav_button" on:click={logout.bind()}>{username()}</div>
+	{:else}
+	<div class="right"><a class:selected='{segment === "login"}' href='login'>login</a></div>
+	{/if}
+  <NotificationDisplay />
+</div>
+
+
+<style>
+	.nav {
+		border-bottom: 2px solid rgba(255,62,0,0.2);
+		font-weight: 300;
+		padding: 0 1em;
+		height:100%;
+		margin: 0;
+		background: #ffffff;
+	}
+  .banner {
+    display:inline-block;
+    vertical-align: middle;
+    font-size: 2em;
+    font-weight: 300;
+    text-align: top;
+  }
+	/* clearfix */
+	.nav::after {
+		content: '';
+		display: block;
+		clear: both;
+	}
+
+	.left {
+		display: block;
+		float: left;
+		color: #114444;
+		text-decoration: none;
+	}
+	.right {
+		display: block;
+		float: right;
+		color: #114444;
+		text-decoration: none;
+	}
+	.selected {
+		position: relative;
+		display: inline-block;
+	}
+	.selected::after {
+		position: absolute;
+		content: '';
+		width: calc(100% - 1em);
+		height: 2px;
+		background-color: rgb(255,62,0);
+		display: block;
+		bottom: -1px;
+	}
+	.nav_button {
+		text-decoration: none;
+		padding: 1em 0.5em;
+		display: block;
+		cursor: pointer;
+	}
+	a {
+		text-decoration: none;
+		padding: 1em 0.5em;
+		display: block;
+	}
+</style>
