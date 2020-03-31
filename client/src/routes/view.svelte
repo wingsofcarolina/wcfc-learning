@@ -25,20 +25,27 @@
         'Content-Type': 'application/json'
       }
     });
-		console.log(response);
     if ( ! response.ok) {
       error = 'Generation of event list failed';
     } else {
       data = await response.json();
-			console.log(data);
     }
+  }
+
+  const modifyEvent = async () => {
+    select.set(data.eventId);
+    goto('/add');
   }
 
   function toDate(ldt) {
     return ldt[1] + "/" + ldt[2] + "/" + ldt[0];
   }
   function toTime(ldt) {
-    return ldt[3] + ':' + ldt[4];
+    if (ldt[4] < 10) {
+      return ldt[3] + ':0' + ldt[4];
+    } else {
+      return ldt[3] + ':' + ldt[4];
+    }
   }
   function toDateTime(ldt) {
     return toDate(ldt) + "  " + toTime(ldt);
@@ -53,15 +60,33 @@
     by <span id="owner">{data.owner.name}</span>
 </div>
 <div class="description_box">
-<b>Description :</b><br>
-<div class="description">{data.description}</div>
+  <b>Description :</b><br>
+  <div class="description">{data.description}</div>
+</div>
+
+<div class="join_box">
+  <b>Join :</b><br>
+  <div class="join">
+    {#if data.join}
+      {data.join}
+    {:else}
+      Not specified.
+    {/if}
+  </div>
 </div>
 
 <div class="payment_box">
-<b>Payment :</b><br>
-<div class="payment">{data.payment}</div>
+  <b>Payment :</b><br>
+  <div class="payment">{data.payment}</div>
 </div>
 {/if}
+
+{#if (data && $user) && ($user.userId == data.owner.userId)}
+<div class=buttons>
+{#if data}
+<button type="button" on:click={modifyEvent.bind()}>Modify Your Event</button>
+{/if}
+</div>{/if}
 
 <style>
 .presented {
@@ -70,8 +95,15 @@
 .description_box {
   margin: 10px;
 }
+.join_box {
+  margin: 10px;
+}
 .payment_box {
   margin: 10px;
+}
+.buttons {
+  margin-top: 20px;
+  margin-left: 100px;
 }
 #date {
   font-weight: bold;

@@ -33,12 +33,13 @@ public class Event {
 	public Event() {
 	}
 
-	public Event(User owner, String title, String description, LocalDateTime eventDate, String payment) {
+	public Event(User owner, String title, String description, LocalDateTime eventDate, String join, String payment) {
 		super();
 		this.owner = owner;
 		this.title = title;
 		this.description = description;
 		this.eventDate = eventDate;
+		this.join = join;
 		this.payment = payment;
 		this.eventId = Persistence.instance().getID(ID_KEY, 1000);
 	}

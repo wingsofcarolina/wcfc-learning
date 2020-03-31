@@ -8,8 +8,8 @@
   let val;
   let value = "";
   let data = null;
-  let questions = true;
-  let answers = false;
+  let titles = true;
+  let descriptions = false;
 
   const focus = async () => {
     window.setTimeout(function ()
@@ -47,7 +47,7 @@
     clear();
   }
 
-  const searchQuestions = async () => {
+  const searchEvents = async () => {
     var json = JSON.stringify({
       search: value,
       searchQuestions: questions,
@@ -73,7 +73,7 @@
 	}
 
   function handle(event) {
-    var text = event.toElement.innerText;
+    var text = event.target.innerText;
     select.set(text);
     if ($user && $user.anonymous != true) {
       goto('/manage');
@@ -100,22 +100,22 @@ questions. </p>
 
 <div class=line>
   <div class=query>
-    <div class=label on:click={searchQuestions.bind()}>Search</div>
+    <div class=label on:click={searchEvents.bind()}>Search</div>
     <div class=value><input bind:value={value} bind:this={val} on:keypress={keypress.bind()}></div>
   </div>
   <div class=scope>
-    <input type='checkbox' bind:checked={questions}>Search Questions<br>
-    <input type='checkbox' bind:checked={answers} >Search Answers<br>
+    <input type='checkbox' bind:checked={titles}>Search Titles<br>
+    <input type='checkbox' bind:checked={descriptions} >Search Descriptions<br>
   </div>
 </div>
 <p></p>
 {#if data}
 <ul>
-{#each data as question }
-<li><span id="nav_button" on:click={handle.bind()}>{question.questionId}</span>
-<span id=colon>:</span>
-<span id=question>{question.question}</span>
-{/each}
+  <div class=events>
+    {#each data as event }
+      <Event id={event.eventId} date={event.eventDate} owner={event.owner} title={event.title} />
+    {/each}
+  </div>
 </ul>
 {/if}
 
