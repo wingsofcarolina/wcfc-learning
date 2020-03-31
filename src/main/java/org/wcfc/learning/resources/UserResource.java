@@ -60,7 +60,7 @@ public class UserResource {
 		dateFormatGmt.setTimeZone(TimeZone.getTimeZone("GMT"));
 		
 		if (config.getMode().equals("DEV")) {
-			server  = "http://localhost:9320";
+			server  = "http://localhost:9322";
 		}
 
 		mailer = MailerBuilder.withSMTPServerHost("smtp.gmail.com")
@@ -156,32 +156,36 @@ public class UserResource {
 		}
 
 		User user = createUser(name, address, password);
-		LOG.info("New user : {} ({})", user.getName(), user.getEmail());
-		Slack.instance().sendMessage("New user   : " + user.getName() + " (" + user.getEmail() + ")");
 		if (user != null) {
-			Email email = EmailBuilder.startingBlank()
-			        .to(name, address)
-			        .from("Dwight Frye", "dfrye@planez.co")
-			        .withReplyTo("Dwight Frye", "dfrye@planez.co")
-			        .withSubject("Oral Exam Prep Registration")
-			        .withHTMLText("<b>You have been registered for the WCFC Learning service!</b><p>\n" +
-        			  "If you actually intended to register, click <a href=" + server + "/api/user/validate/" + user.getValidation() +
-        			  ">HERE</a> to validate your registration.<p>\n" +
-        			  "<em>This link is good for only 30 minutes, after which you'll need to re-register and get another validation email!</em><p>\n" +
-        			  "Once you have been validated you will be directed to the question/answer tool. Generally once logged in you should not</br>\n" +
-        			  "need to log in again. However, note your username/password for future reference in case a restart of the system causes</br>\n" +
-        			  "the need for a subsequent login. In the event you have difficulties, contact <a href=mailto:dfrye@planez.co>Dwight Frye</a> for assistance.<p>\n" +
-        			  "If you did NOT attempt to register, or have changed your mind, simply ignore this email and the registration attempt will expire.<p>\n" +
-        			  "<b>Thanks for trying this FREE service!</b><p>\n"
-        			  )
-			        .withPlainText("Please view this email in a modern email client!")
-			        .withHeader("X-Priority", 5)
-			        .buildEmail();
+			LOG.info("New user : {} ({})", user.getName(), user.getEmail());
+			Slack.instance().sendMessage("New user   : " + user.getName() + " (" + user.getEmail() + ")");
+			if (user != null) {
+				Email email = EmailBuilder.startingBlank()
+				        .to(name, address)
+				        .from("Dwight Frye", "dfrye@planez.co")
+				        .withReplyTo("Dwight Frye", "dfrye@planez.co")
+				        .withSubject("WCFC Learning System Registration")
+				        .withHTMLText("<b>You have been registered for the WCFC Learning service!</b><p>\n" +
+	        			  "If you actually intended to register, click <a href=" + server + "/api/user/validate/" + user.getValidation() +
+	        			  ">HERE</a> to validate your registration.<p>\n" +
+	        			  "<em>This link is good for only 30 minutes, after which you'll need to re-register and get another validation email!</em><p>\n" +
+	        			  "Once you have been validated you will be directed to the WCFC Learning System home page. Generally once logged in you should</br>\n" +
+	        			  "not need to log in again. However, note your username/password for future reference in case a restart of the system causes</br>\n" +
+	        			  "the need for a subsequent login. In the event you have difficulties, contact <a href=mailto:dfrye@planez.co>Dwight Frye</a> for assistance.<p>\n" +
+	        			  "If you did NOT attempt to register, or have changed your mind, simply ignore this email and the registration attempt will expire.<p>\n" +
+	        			  "<b>Thanks for trying this FREE service!</b><p>\n"
+	        			  )
+				        .withPlainText("Please view this email in a modern email client!")
+				        .withHeader("X-Priority", 5)
+				        .buildEmail();
+		
+				mailer.sendMail(email);
+			}
 	
-			mailer.sendMail(email);
+			return Response.ok().build();
+		} else {
+			return Response.status(500).entity("That user existed already!").build();
 		}
-
-		return Response.ok().build();
 
 	}
 

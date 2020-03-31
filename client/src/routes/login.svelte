@@ -71,24 +71,30 @@
 <h1>Login / Register</h1>
 
 {#if show != true}
-<p> Use of this service is free at this time, but I would like to track those
-people who are using the service. Please register, or if you have already registered
-please log in. </p>
+<p> If you wish to add events and/or ideas to the system, please log in. If you
+are not registered with the system, and therefore don't have a login, you can
+register below. </p>
 
 <h2>Login</h2>
 <Textfield label="Email" width=100px bind:value={email} focused/>
 <Textfield label="Password" width=100px bind:value={password} password/>
+<div class=buttons>
 <button type="button" on:click={login.bind()}>Submit</button>
-
+</div>
 <Separator/>
 
 <h2>Register</h2>
+<p> Only registered and logged in users may add events or ideas to the system. If
+you wish to have those privileges please register.</p>
+
 <Textfield label="Full Name" width=100px bind:value={name}/>
 <p></p>
 <Textfield label="Email" width=100px bind:value={remail}/>
 <Textfield label="Password" width=100px bind:value={rpassword} password/>
 <Textfield label="Verify" width=100px bind:value={verify} password/>
+<div class=buttons>
 <button type="button" on:click={register.bind()}>Register</button>
+</div>
 
 {:else}
 
@@ -106,5 +112,9 @@ Welcome! <p>
 <style>
 .notification {
   margin-top: 20px;
+}
+.buttons {
+  margin-top: 20px;
+  margin-left: 100px;
 }
 </style>

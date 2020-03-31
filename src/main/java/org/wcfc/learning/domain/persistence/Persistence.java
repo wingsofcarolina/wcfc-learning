@@ -42,6 +42,7 @@ public class Persistence {
 			// Create DAOs
 			daoStore.put(User.class, new UserDAO(datastore));
 			daoStore.put(Event.class, new EventDAO(datastore));
+			daoStore.put(Idea.class, new IdeaDAO(datastore));
 
 			// Make this a singleton
 			instance = this;

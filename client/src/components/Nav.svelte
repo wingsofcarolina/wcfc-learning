@@ -34,7 +34,8 @@
   {#if $user && $user.admin == true}
   <div class="left"><a class:selected='{segment === "add"}' href='add'>add</a></div>
 	{/if}
-	<div class="left"><a class:selected='{segment === "about"}' href='about'>about</a></div>
+  <div class="left"><a class:selected='{segment === "ideas"}' href='ideas'>ideas</a></div>
+  <div class="left"><a class:selected='{segment === "about"}' href='about'>about</a></div>
 	{#if $user && $user.anonymous != true}
 	<div class="right nav_button" on:click={logout.bind()}>{username()}</div>
   <div class="right"><a class:selected='{segment === "profile"}' href='profile'>profile</a></div>
