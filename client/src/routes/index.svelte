@@ -29,7 +29,7 @@
 
 	const getEvents = async () => {
     var url;
-    url = $server + '/api/events';
+    url = $server + '/api/event/all';
     const response = await fetch( url, {
       method: "get",
       withCredentials: true,
@@ -38,12 +38,10 @@
         'Content-Type': 'application/json'
       }
     });
-		console.log(response);
     if ( ! response.ok) {
       error = 'Generation of event list failed';
     } else {
       data = await response.json();
-			console.log(data);
     }
   }
 
@@ -111,9 +109,9 @@
 <div class="presentation">
 	{#if data}
 	<div class=events>
-	{#each data as event }
-	<Event id={event.eventId} date={event.eventDate} owner={event.owner} title={event.title} />
-	{/each}
+		{#each data as event }
+			<Event id={event.eventId} date={event.eventDate} owner={event.owner} title={event.title} />
+		{/each}
 	</div>
 	{:else}
 	<h2>There are no events scheduled at this time.</h2>

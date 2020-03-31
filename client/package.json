@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "compression": "^1.7.1",
+    "jsuites": "^2.7.1",
     "pagedown": "^1.1.0",
     "polka": "next",
     "simplepicker": "^2.0.1",

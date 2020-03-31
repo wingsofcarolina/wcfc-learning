@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.net.URL;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Enumeration;
@@ -59,6 +60,7 @@ public class LearningResource {
 	private ObjectMapper objectMapper;
 	private SimpleDateFormat dateFormatGmt;
 	private Mailer mailer;
+	private DateTimeFormatter formatter;
 
 	public LearningResource(LearningConfiguration config) throws IOException {
 		this.config = config;
@@ -76,10 +78,11 @@ public class LearningResource {
 		// Get the startup date/time format in GMT
 		dateFormatGmt = new SimpleDateFormat("yyyy-MMM-dd HH:mm:ss");
 		dateFormatGmt.setTimeZone(TimeZone.getTimeZone("GMT"));
+		formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 	}
 	
 	@GET
-	@Path("events")
+	@Path("event/all")
 	@Produces("application/json")
 	public Response events() {
 		List<Event> events = Event.getAllEvents();
@@ -112,71 +115,81 @@ public class LearningResource {
 	}
 
 	@POST
-	@Path("add")
-	@Consumes(MediaType.MULTIPART_FORM_DATA)
+	@Path("event/add")
+	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(MediaType.APPLICATION_JSON)
-	public Response addQuestion(@CookieParam("wcfc.learning.token") Cookie cookie,
-			@FormDataParam("title") String title,
-			@FormDataParam("description") String description,
-			@FormDataParam("date") LocalDateTime date,
-			@FormDataParam("payment") String payment
+	public Response addEvent(@CookieParam("wcfc.learning.token") Cookie cookie, Map<String, String> request
 			) throws AuthenticationException  {
-		
 		Jws<Claims> claims = AuthUtils.instance().validateCookie(cookie);
 		User user = User.getWithClaims(claims);
 		
-		Event event = new Event(user, title, description, date, payment);
+		String title = request.get("title");
+		String description = request.get("description"); 
+		String eventDate = request.get("eventDate");
+		String eventTime = request.get("eventTime"); 
+		String join = request.get("join");
+		String payment = request.get("payment");
+	
+		LocalDateTime dateTime = LocalDateTime.parse(eventDate + " " + eventTime, formatter);
+
+		Event event = new Event(user, title, description, dateTime, join, payment);
 		event.save();
 		
 		Slack.instance().sendMessage("LEARN : Event ID " + event.getEventId() + " added.");
 		return Response.ok().entity(event).build();
 	}
-
-	@POST
-	@Path("suggestion")
-	@Produces(MediaType.APPLICATION_JSON)
-	public Response suggestion(Map<String, String> request) throws Exception {
-		String name = request.get("name");
-		String address = request.get("email");
-		String event = request.get("event");
-		String answer = request.get("answer");
-
-		if ((address.isEmpty() || event.isEmpty() || answer.isEmpty())) {
-			return new Response404().build();
-		}
-
-		LOG.info("Suggestion from : {} ({})", name, address);
-		Slack.instance().sendMessage("Suggestion from : " + name + " (" + address + ")");
-		Email email = EmailBuilder.startingBlank()
-		        .to("Dwight Frye", "dfrye@planez.co")
-		        .from(name, address)
-		        .withSubject("Oral Exam Prep Suggestion")
-		        .withHTMLText("<b>A suggestion has been submitted!</b><p>\n" +
-		    	  "User  : " + name + "</br>\n" +
-		    	  "Email : " + address + "</p>\n" +
-    			  "<p>Question :</br>\n" +
-		    	  "<blockquote>" + event + "</blockquote><p>\n" +
-    			  "<p>Answer :</br>\n" +
-		    	  "<blockquote>" + answer + "</blockquote><p>\n" +
-    			  "<b>Thanks for trying this FREE service!</b><p>\n"
-    			  )
-		        .withPlainText("Please view this email in a modern email client!")
-		        .withHeader("X-Priority", 5)
-		        .buildEmail();
-
-		mailer.sendMail(email);
-
-		return Response.ok().build();
-
-	}
 	
 	@POST
-	@Path("search")
+	@Path("event/update/{id}")
+	@Consumes(MediaType.APPLICATION_JSON)
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response updateEvent(@CookieParam("wcfc.learning.token") Cookie cookie,
+			@PathParam("id") Long id,
+			Map<String, String> request) throws AuthenticationException {
+		Jws<Claims> claims = AuthUtils.instance().validateCookie(cookie);
+		User user = User.getWithClaims(claims);
+		
+		String title = request.get("title");
+		String description = request.get("description"); 
+		String eventDate = request.get("eventDate");
+		String eventTime = request.get("eventTime"); 
+		String join = request.get("join");
+		String payment = request.get("payment");
+		LocalDateTime dateTime = LocalDateTime.parse(eventDate + " " + eventTime, formatter);
+
+		Event event = Event.getByEventId(id);
+		event.setTitle(title);
+		event.setDescription(description);
+		event.setJoin(join);
+		event.setPayment(payment);
+		event.setEventDate(dateTime);
+		event.save();
+		
+		return Response.ok().entity(event).build();
+	}
+
+	@DELETE
+	@Path("event/{id}")
+	@Consumes(MediaType.APPLICATION_JSON)
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response deleteEvent(@CookieParam("wcfc.learning.token") Cookie cookie,
+			@PathParam("id") Long id) throws AuthenticationException {
+		Jws<Claims> claims = AuthUtils.instance().validateCookie(cookie);
+		User user = User.getWithClaims(claims);
+		
+		Event event = Event.getByEventId(id);
+		event.delete();
+		
+		return Response.ok().entity(event).build();
+	}
+
+	@POST
+	@Path("event/search")
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response search(Map<String, String> request) throws Exception {
-		Boolean searchQuestions = new Boolean(request.get("searchQuestions"));
-		Boolean searchAnswers = new Boolean(request.get("searchAnswers"));
+		Boolean searchTitle = new Boolean(request.get("searchTitle"));
+		Boolean searchDescription = new Boolean(request.get("searchDescription"));
 		
 		String search = request.get("search");
 		Set<Event> events = new HashSet<Event>();
@@ -193,24 +206,6 @@ public class LearningResource {
 			list.addAll(events);
 			return Response.ok().entity(list).build();
 		}
-	}
-	
-	@POST
-	@Path("update/{id}")
-	@Consumes(MediaType.APPLICATION_JSON)
-	@Produces(MediaType.APPLICATION_JSON)
-	public Response updateQuestion(@PathParam("id") Long id, Event update) throws Exception {
-		Event event = Event.getByEventId(id);
-		
-		// TODO: Flesh this out, please.
-		
-		return Response.ok().entity(event).build();
-	}
-	
-	@POST
-	@Path("report")
-	public Response report() {
-		return Response.ok().entity(Event.getAllEvents()).build();
 	}
 	
 	public static Map<String, String> getBuildMetadata() {

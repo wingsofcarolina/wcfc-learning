@@ -109,7 +109,6 @@ public class LearningService extends Application<LearningConfiguration> {
 			user.setAdmin(true);
 			user.save();
 		}
-		createDummyEvents();
 	}
 	
 	private void configureCors(Environment environment) {
@@ -128,11 +127,4 @@ public class LearningService extends Application<LearningConfiguration> {
         cors.addMappingForUrlPatterns(EnumSet.allOf(DispatcherType.class), true, "/*");
 
     }
-	
-	private void createDummyEvents() {
-		User user = User.getByEmail("dfrye@planez.co");
-		new Event(user, "Dwight Tap Dancing", "This is a dummy event. Enjoy!", LocalDateTime.now(), "Bourbon").save();;
-		new Event(user, "How to Rivet", "This is a dummy event. Enjoy!", LocalDateTime.now(), "Bourbon").save();;
-		new Event(user, "Bad Landings I've Had", "This is a dummy event. Enjoy!", LocalDateTime.now(), "Bourbon").save();;
-	}
 }
