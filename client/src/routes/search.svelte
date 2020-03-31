@@ -3,6 +3,7 @@
   import { goto } from '@sapper/app';
   import { notifier } from '@beyonk/svelte-notifications'
   import { user, server, select } from '../store.js'
+  import Event from '../components/Event.svelte'
 
   let elm;
   let val;
@@ -36,25 +37,14 @@
     focus();
   });
 
-  function clear() {
-    data = null;
-    value = '';
-
-    focus();
-  }
-
-  function clearAll() {
-    clear();
-  }
-
   const searchEvents = async () => {
     var json = JSON.stringify({
       search: value,
-      searchQuestions: questions,
-      searchAnswers: answers
+      searchTitles: titles,
+      searchDescriptions: descriptions
     });
 
-    var url = $server + '/api/search';
+    var url = $server + '/api/event/search';
     const response = await fetch( url, {
       method: "post",
       withCredentials: true,
@@ -72,19 +62,9 @@
     }
 	}
 
-  function handle(event) {
-    var text = event.target.innerText;
-    select.set(text);
-    if ($user && $user.anonymous != true) {
-      goto('/manage');
-    } else {
-      goto('/');
-    }
-  }
-
   function keypress(event) {
     if (event.code == 'Enter') {
-      searchQuestions();
+      searchEvents();
     }
   }
 </script>
@@ -96,7 +76,7 @@
 <h1>Search</h1>
 
 <p> Enter text to search for in the "Search" field to retrieve a list of candidate
-questions. </p>
+events. </p>
 
 <div class=line>
   <div class=query>
@@ -137,16 +117,5 @@ questions. </p>
   cursor: pointer;
   border-radius: 2px;
   border: 1px solid #888888;
-}
-.value  {
-}
-#nav_button {
-  text-decoration: none;
-  cursor: pointer;
-}
-#colon {
-  text-decoration: none;
-  padding: 0.25em;
-  text-align: center;
 }
 </style>
