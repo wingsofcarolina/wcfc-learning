@@ -30,8 +30,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jws;
+
 import org.wcfc.learning.LearningConfiguration;
 import org.wcfc.learning.authentication.AuthUtils;
+import org.wcfc.learning.authentication.AuthenticationException;
 import org.wcfc.learning.authentication.HashUtils;
 import org.wcfc.learning.domain.User;
 import org.wcfc.learning.responses.Response404;
@@ -181,6 +186,31 @@ public class UserResource {
 
 		return Response.ok().build();
 
+	}
+
+	@POST
+	@Path("update")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response update(@CookieParam("wcfc.learning.token") Cookie cookie,
+			Map<String, String> request) throws AuthenticationException, NoSuchAlgorithmException, InvalidKeySpecException {
+		Jws<Claims> claims = AuthUtils.instance().validateCookie(cookie);
+		User user = User.getWithClaims(claims);
+
+		if (user != null) {
+			String name = request.get("name");
+			String password = request.get("password");
+			String verify = request.get("verify");
+			
+			if (password.equals(verify)) {
+				user.setName(name);
+				user.setPassword(HashUtils.generateStrongPasswordHash(password));
+				user.save();
+			}
+		} else {
+			return new Response404().build();
+		}
+		
+		return Response.ok().build();
 	}
 	
 	/////////////////////////////////////////////////////////////////////////////

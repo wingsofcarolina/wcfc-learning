@@ -3,7 +3,6 @@
   import { goto } from '@sapper/app';
   import { user, server, select } from '../store.js'
   import { notifier } from '@beyonk/svelte-notifications'
-  import Datepicker from '../components/Datepicker.svelte'
   import Textfield from '../components/Textfield.svelte'
   import Textarea from '../components/Textarea.svelte'
 

@@ -37,6 +37,7 @@
 	<div class="left"><a class:selected='{segment === "about"}' href='about'>about</a></div>
 	{#if $user && $user.anonymous != true}
 	<div class="right nav_button" on:click={logout.bind()}>{username()}</div>
+  <div class="right"><a class:selected='{segment === "profile"}' href='profile'>profile</a></div>
 	{:else}
 	<div class="right"><a class:selected='{segment === "login"}' href='login'>login</a></div>
 	{/if}
