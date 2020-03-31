@@ -15,6 +15,16 @@
 	let formatted = '';
 	let imageFile = null;
 
+	// When this page is mounted set the global server
+	// value, get a event, and then also get the
+	// currently active user (or "Anonymous" if nobody
+	// is logged in).
+	onMount(async () => {
+		server.set(''); // http://localhost:9321
+		getEvents();
+		getUser();
+	});
+
 	const getUser = async () => {
 	  const response = await fetch( $server + '/api/user/current', {
 			withCredentials: true
@@ -44,16 +54,6 @@
       data = await response.json();
     }
   }
-
-	// When this page is mounted set the global server
-	// value, get a event, and then also get the
-	// currently active user (or "Anonymous" if nobody
-	// is logged in).
-	onMount(async () => {
-		server.set(''); // http://localhost:9321
-		getEvents();
-		getUser();
-	});
 
 	// Notify the maintainer of some feedback entered
 	// by a user in the feedback dialog.

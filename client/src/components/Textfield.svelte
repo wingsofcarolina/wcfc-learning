@@ -10,6 +10,7 @@
   export let value;
   export let focused = false;
   export let password = false;
+  export let readonly = false;
 
   let val;
   let lab;
@@ -28,7 +29,10 @@
       focus();
     }
     if (password) {
-      val.setAttribute("type", "password");
+      val.setAttribute('type', 'password');
+    }
+    if (readonly) {
+      val.setAttribute('readonly', true);
     }
   });
 

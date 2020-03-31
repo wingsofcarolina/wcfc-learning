@@ -29,9 +29,13 @@
   	  //make sure to serialize your JSON body
   	  body: json
   	});
-    const u = await response.json();
-    user.set(u);
-    goto('/');
+    if ( ! response.ok) {
+      notifier.warning('User not found.');
+    } else {
+      const u = await response.json();
+      user.set(u);
+      goto('/');
+    }
   }
 
   const register = async () => {
@@ -79,7 +83,8 @@ please log in. </p>
 <Separator/>
 
 <h2>Register</h2>
-<Textfield label="Name" width=100px bind:value={name}/>
+<Textfield label="Full Name" width=100px bind:value={name}/>
+<p></p>
 <Textfield label="Email" width=100px bind:value={remail}/>
 <Textfield label="Password" width=100px bind:value={rpassword} password/>
 <Textfield label="Verify" width=100px bind:value={verify} password/>
