@@ -7,7 +7,6 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -29,22 +28,19 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
-import org.glassfish.jersey.media.multipart.FormDataParam;
-import org.simplejavamail.api.email.Email;
+
+import org.apache.commons.lang3.StringUtils;
 import org.simplejavamail.api.mailer.Mailer;
 import org.simplejavamail.api.mailer.config.TransportStrategy;
-import org.simplejavamail.email.EmailBuilder;
 import org.simplejavamail.mailer.MailerBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.wcfc.learning.LearningConfiguration;
 import org.wcfc.learning.authentication.AuthUtils;
 import org.wcfc.learning.authentication.AuthenticationException;
 import org.wcfc.learning.domain.Event;
 import org.wcfc.learning.domain.User;
-import org.wcfc.learning.responses.Response404;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 
@@ -57,23 +53,11 @@ public class LearningResource {
 	private static final Logger LOG = LoggerFactory.getLogger(LearningResource.class);
 	@SuppressWarnings("unused")
 	private static LearningConfiguration config;
-	private ObjectMapper objectMapper;
 	private SimpleDateFormat dateFormatGmt;
-	private Mailer mailer;
 	private DateTimeFormatter formatter;
 
 	public LearningResource(LearningConfiguration config) throws IOException {
 		this.config = config;
-		objectMapper = new ObjectMapper();
-
-		mailer = MailerBuilder.withSMTPServerHost("smtp.gmail.com")
-				.withSMTPServerPort(587)
-				.withSMTPServerUsername("dwight@openweave.org")
-				.withSMTPServerPassword("qzmuldbftdgxkvbb")
-				.withTransportStrategy(TransportStrategy.SMTP_TLS)
-		        //.withDebugLogging(true)
-				.async()
-		        .buildMailer();
 		
 		// Get the startup date/time format in GMT
 		dateFormatGmt = new SimpleDateFormat("yyyy-MMM-dd HH:mm:ss");
@@ -187,18 +171,25 @@ public class LearningResource {
 	@Path("event/search")
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(MediaType.APPLICATION_JSON)
-	public Response search(Map<String, String> request) throws Exception {
-		Boolean searchTitle = new Boolean(request.get("searchTitle"));
-		Boolean searchDescription = new Boolean(request.get("searchDescription"));
+	public Response searchEvents(Map<String, String> request) throws Exception {
+		Boolean searchTitle = new Boolean(request.get("searchTitles"));
+		Boolean searchDescription = new Boolean(request.get("searchDescriptions"));
 		
 		String search = request.get("search");
 		Set<Event> events = new HashSet<Event>();
 		if (search != null && !search.isEmpty()) {
 			List<Event> candidates = Event.getAllEvents();
 			
-			// TODO: Figure out some search approaches. Maybe search the title and description. Maybe presenter.
+			for (Event event : candidates) {
+				if (searchTitle && compareCase(event.getTitle(), search, false)) {
+					events.add(event);
+				}
+				if (searchDescription && compareCase(event.getDescription(), search, false)) {
+					events.add(event);
+				}
+			}
 		}
-		
+
 		if (events.size() == 0) {
 			return Response.status(404).build();
 		} else {
@@ -208,6 +199,17 @@ public class LearningResource {
 		}
 	}
 	
+	private boolean compareCase(String target, String search, boolean caseSensitive) {
+		if (!caseSensitive) {
+			if (StringUtils.containsIgnoreCase(target, search)) {
+				return true;
+			}
+		} else if (target.contains(search)) {
+			return true;
+		}
+		return false;
+	}
+
 	public static Map<String, String> getBuildMetadata() {
 		Map<String, String> version = new HashMap<String, String>();
 		
