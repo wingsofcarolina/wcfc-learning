@@ -41,14 +41,14 @@ public class Slack {
 	
 	public void sendMessage(String msg) {
 		if (msg != null) {
-			LOG.info("Sending : {}", msg);
+			LOG.info("Sending : LEARN : {}", msg);
 			if (config.getMode().equals("PROD") ) {
 				MessageRequest message = MessageRequest.builder()
 		                .username("roboslack")
 		                // SlackMarkdown string decoration is handled automatically in fields that require it,
 		                // so this is valid:
 		                .iconEmoji(SlackMarkdown.EMOJI.decorate("smile"))
-		                .text(msg)
+		                .text("LEARN : " + msg)
 		                .build();
 				ResponseCode response = SlackWebHookService.with(token)
 	                    .sendMessage(message);
