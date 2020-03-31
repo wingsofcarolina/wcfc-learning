@@ -30,9 +30,6 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
 import org.apache.commons.lang3.StringUtils;
-import org.simplejavamail.api.mailer.Mailer;
-import org.simplejavamail.api.mailer.config.TransportStrategy;
-import org.simplejavamail.mailer.MailerBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -51,11 +48,11 @@ import io.jsonwebtoken.Jws;
 @Path("/")	// Note that this is actually accessed as /api due to the setUrPattern() call in OralService
 public class LearningResource {
 	private static final Logger LOG = LoggerFactory.getLogger(LearningResource.class);
-	@SuppressWarnings("unused")
 	private static LearningConfiguration config;
 	private SimpleDateFormat dateFormatGmt;
 	private DateTimeFormatter formatter;
 
+	@SuppressWarnings("static-access")
 	public LearningResource(LearningConfiguration config) throws IOException {
 		this.config = config;
 		
@@ -119,7 +116,7 @@ public class LearningResource {
 		Event event = new Event(user, title, description, dateTime, join, payment);
 		event.save();
 		
-		Slack.instance().sendMessage("LEARN : Event ID " + event.getEventId() + " added.");
+		Slack.instance().sendMessage("Event ID " + event.getEventId() + " added.");
 		return Response.ok().entity(event).build();
 	}
 	
@@ -131,6 +128,7 @@ public class LearningResource {
 			@PathParam("id") Long id,
 			Map<String, String> request) throws AuthenticationException {
 		Jws<Claims> claims = AuthUtils.instance().validateCookie(cookie);
+		@SuppressWarnings("unused")
 		User user = User.getWithClaims(claims);
 		
 		String title = request.get("title");
@@ -149,6 +147,8 @@ public class LearningResource {
 		event.setEventDate(dateTime);
 		event.save();
 		
+		Slack.instance().sendMessage("Event ID " + event.getEventId() + " updated.");
+
 		return Response.ok().entity(event).build();
 	}
 
@@ -159,11 +159,14 @@ public class LearningResource {
 	public Response deleteEvent(@CookieParam("wcfc.learning.token") Cookie cookie,
 			@PathParam("id") Long id) throws AuthenticationException {
 		Jws<Claims> claims = AuthUtils.instance().validateCookie(cookie);
+		@SuppressWarnings("unused")
 		User user = User.getWithClaims(claims);
 		
 		Event event = Event.getByEventId(id);
 		event.delete();
-		
+
+		Slack.instance().sendMessage("Event ID " + event.getEventId() + " deleted.");
+
 		return Response.ok().entity(event).build();
 	}
 
