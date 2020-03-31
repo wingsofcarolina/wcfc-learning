@@ -40,7 +40,7 @@
     	  body: json
     	});
       if ( ! response.ok) {
-        error = 'User update request failed';
+        notifier.danger('User update request failed');
       } else {
         goto('/');
       }

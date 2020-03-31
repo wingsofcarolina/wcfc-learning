@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { goto } from '@sapper/app';
+  import { notifier } from '@beyonk/svelte-notifications'
   import { user, server, select } from '../store.js'
   import Separator from '../components/Separator.svelte'
 
@@ -26,7 +27,7 @@
       }
     });
     if ( ! response.ok) {
-      error = 'Generation of event list failed';
+      notifier.danger('Generation of event list failed');
     } else {
       data = await response.json();
     }

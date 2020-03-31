@@ -1,6 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
 	import { goto } from '@sapper/app';
+	import { notifier } from '@beyonk/svelte-notifications'
 	import { user, server, select } from '../store.js'
 	import { getSanitizingConverter } from 'pagedown';
 	import Event from '../components/Event.svelte'
@@ -49,7 +50,7 @@
       }
     });
     if ( ! response.ok) {
-      error = 'Generation of event list failed';
+      notifier.danger('Generation of event list failed');
     } else {
       data = await response.json();
     }
@@ -113,8 +114,6 @@
 			<Event id={event.eventId} date={event.eventDate} owner={event.owner} title={event.title} />
 		{/each}
 	</div>
-	{:else}
-	<h2>There are no events scheduled at this time.</h2>
 	{/if}
 
 	<div id="dialog">

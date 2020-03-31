@@ -52,7 +52,7 @@
       }
     });
     if ( ! response.ok) {
-      error = 'Retrieval of event failed';
+      notifier.danger('Retrieval of event failed');
     } else {
       data = await response.json();
       id = data.eventId;
@@ -194,7 +194,7 @@ regarding how to pay, thus implying it is a free presentation.</p>
   <div class=label>Time</div>
   <input id="eventDate" type="time" bind:value={eventTime}>
   {#if data}
-    <i>was : {toTime(data.eventDate)} Zulu</i>
+    <i>was : {toTime(data.eventDate)} (24 hour)</i>
   {:else}
     <i>e.g. 10:25 AM</i>
   {/if}

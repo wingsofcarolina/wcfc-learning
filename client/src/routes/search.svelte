@@ -90,13 +90,11 @@ events. </p>
 </div>
 <p></p>
 {#if data}
-<ul>
-  <div class=events>
-    {#each data as event }
-      <Event id={event.eventId} date={event.eventDate} owner={event.owner} title={event.title} />
-    {/each}
-  </div>
-</ul>
+<div class=events>
+  {#each data as event }
+    <Event id={event.eventId} date={event.eventDate} owner={event.owner} title={event.title} />
+  {/each}
+</div>
 {/if}
 
 <style>
