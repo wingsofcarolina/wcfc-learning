@@ -1,21 +1,35 @@
 <script>
   import { onMount } from 'svelte';
   import { goto } from '@sapper/app';
-  import { user, server, select } from '../store.js'
+  import { user, server, select, ideaId } from '../store.js'
+  import { createEventDispatcher } from 'svelte';
+
+	const dispatch = createEventDispatcher();
 
   export let idea;
 
   onMount(function() {
   });
+
+  function sayHello(message) {
+    dispatch('message', {
+      id: idea.ideaId
+    });
+  }
 </script>
 
 <div class=bag-fields>
-  <div class=bag-label>{idea.ideaId}</div>
+  <div class="bag-label clickable" on:click={sayHello.bind()}>{idea.ideaId}</div>
   <div class=bag-owner>{idea.owner.name}</div>
   <div class=bag-desc>{idea.description}</div>
 </div>
 
 <style>
+.clickable {
+  color: #3968b3;
+  cursor: pointer;
+}
+
 .bag-fields {
   display: flex;
   flex-wrap: wrap;

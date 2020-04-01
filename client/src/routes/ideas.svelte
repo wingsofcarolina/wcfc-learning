@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { goto } from '@sapper/app';
   import { notifier } from '@beyonk/svelte-notifications'
-  import { user, server, select } from '../store.js'
+  import { user, server, select, ideaId } from '../store.js'
   import Separator from '../components/Separator.svelte'
   import Idea from '../components/Idea.svelte'
 
@@ -10,6 +10,7 @@
   let val;
   let data = null;
   let description = "";
+  let targetId = null;
 
   const focus = async () => {
     window.setTimeout(function ()
@@ -66,11 +67,47 @@
     }
   }
 
+  const deleteIdea = async () => {
+	  const response = await fetch( $server + '/api/idea/' + targetId, {
+      method: "delete",
+			withCredentials: true
+		});
+    if ( ! response.ok) {
+      notifier.warning('Idea not deleted.');
+    }
+    getIdeas();
+	}
+
   function keypress(event) {
     if (event.code == 'Enter') {
       addIdea();
     }
   }
+
+  // Dialog support (start)
+	const convertButton = async () => {
+    closeDialog();
+    ideaId.set(targetId);
+    select.set(null);
+    goto("/edit");
+	}
+
+  const deleteButton = async () => {
+    closeDialog();
+    deleteIdea();
+	}
+
+	function closeDialog() {
+		var el = document.getElementById("dialog");
+		if (el) el.style.visibility = "hidden";
+	}
+
+	function handleIdeaEvent(event) {
+    targetId = event.detail.id;
+		var el = document.getElementById("dialog");
+		if (el) el.style.visibility = "visible";
+	}
+  // Dialog support (end)
 </script>
 
 <svelte:head>
@@ -95,10 +132,20 @@
 {#if data}
 <div class=ideas>
   {#each data as idea }
-    <Idea idea={idea} />
+    <Idea on:message={handleIdeaEvent} idea={idea} />
   {/each}
 </div>
 {/if}
+
+<div id="dialog">
+  <div>
+    <p>Do you <i>sure</i> you want to delete this <br>
+       idea or convert it into an event?</p>
+    <button class=dialogButton on:click={closeDialog.bind()}>Cancel</button>
+    <button class=dialogButton on:click={convertButton.bind()}>Convert</button>
+    <button class=dialogButton on:click={deleteButton.bind()}>Delete</button>
+  </div>
+</div>
 
 <style>
 .entry {
@@ -118,5 +165,39 @@
   cursor: pointer;
   border-radius: 2px;
   border: 1px solid #888888;
+}
+
+.dialogButton {
+  padding-right: 10px;
+  padding-left: 10px;
+}
+#dialog {
+  visibility: hidden;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  z-index: 1000;
+}
+#dialog div {
+  margin: 100px auto;
+  background-color: #f2f2f2;
+  border-radius: 10px;
+  -webkit-border-radius: 10px;
+  -moz-border-radius:  10px;
+  border:1px solid #666666;
+  padding:15px;
+  text-align:center;
+  font-weight: bold;
+  font-size: 15px;
+  border: 3px solid #cccccc;
+  position: absolute;
+  left: 50%;
+  top: 100px;
+  transform: translate(-50%, -50%);
+  -ms-transform: translate(-50%, -50%);
+  -webkit-transform: translate(-50%, -50%);
 }
 </style>

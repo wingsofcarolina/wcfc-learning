@@ -35,7 +35,7 @@
 
   const modifyEvent = async () => {
     select.set(data.eventId);
-    goto('/add');
+    goto('/edit');
   }
 
   function toDate(ldt) {
