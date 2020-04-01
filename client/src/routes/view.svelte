@@ -67,17 +67,29 @@
   // Dialog support (end)
 
   function toDate(ldt) {
-    return ldt[1] + "/" + ldt[2] + "/" + ldt[0];
+    if (ldt) {
+      return ldt[0] + '-' + zeroPad(ldt[1]) + "-" + zeroPad(ldt[2]);
+    }
+    return null;
   }
   function toTime(ldt) {
-    if (ldt[4] < 10) {
-      return ldt[3] + ':0' + ldt[4];
-    } else {
-      return ldt[3] + ':' + ldt[4];
+    if (ldt) {
+      return zeroPad(ldt[3]) + ':' + zeroPad(ldt[4]);
     }
+    return null;
+  }
+  function zeroPad(value) {
+    if (value < 10)
+      return '0' + value;
+    else
+      return value;
   }
   function toDateTime(ldt) {
-    return toDate(ldt) + "  " + toTime(ldt);
+    if (ldt) {
+      return toDate(ldt) + "  " + toTime(ldt);
+    } else {
+      return null;
+    }
   }
 </script>
 

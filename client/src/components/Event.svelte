@@ -3,10 +3,7 @@
   import { goto } from '@sapper/app';
   import { user, server, select } from '../store.js'
 
-  export let id;
-  export let date;
-  export let owner;
-  export let title;
+  export let event;
 
   onMount(function() {
   });
@@ -19,25 +16,37 @@
 	}
 
   function toDate(ldt) {
-    return ldt[1] + "/" + ldt[2] + "/" + ldt[0];
-  }
-  function toTime(ldt) {
-    if (ldt[4] < 10) {
-      return ldt[3] + ':0' + ldt[4];
-    } else {
-      return ldt[3] + ':' + ldt[4];
-    }
-  }
-  function toDateTime(ldt) {
-    return toDate(ldt) + "  " + toTime(ldt);
-  }
+		if (ldt) {
+			return ldt[0] + '-' + zeroPad(ldt[1]) + "-" + zeroPad(ldt[2]);
+		}
+		return null;
+	}
+	function toTime(ldt) {
+		if (ldt) {
+			return zeroPad(ldt[3]) + ':' + zeroPad(ldt[4]);
+		}
+		return null;
+	}
+	function zeroPad(value) {
+		if (value < 10)
+			return '0' + value;
+		else
+			return value;
+	}
+	function toDateTime(ldt) {
+		if (ldt) {
+			return toDate(ldt) + "  " + toTime(ldt);
+		} else {
+			return null;
+		}
+	}
 </script>
 
 <div class=box>
-  <div class=label on:click={view.bind()}>{id}</div>
-  <div class=date>{toDateTime(date)}</div>
-  <div class=owner>{owner.name}</div>
-  <div class=title>{title}</div>
+  <div class=label on:click={view.bind()}>{event.eventId}</div>
+  <div class=date>{toDateTime(event.eventDate)}</div>
+  <div class=owner>{event.owner.name}</div>
+  <div class=title>{event.title}</div>
 </div>
 
 <style>

@@ -62,6 +62,8 @@
       title = data.title;
       join = data.join;
       description = data.description;
+      eventDate = toDate(data.eventDate);
+      eventTime = toTime(data.eventDate);
       payment = data.payment;
     }
   }
@@ -87,23 +89,6 @@
       payment = "";
       description = data.description;
     }
-  }
-
-  function clear() {
-    data = null;
-    id = null;
-    title = null;
-    join = null;
-    description = null;
-    payment = null;
-    eventDate = null;
-    eventTime = null;
-    focus();
-  }
-
-  function clearAll() {
-    clear();
-    select.set(null);
   }
 
   const addEvent = async () => {
@@ -179,6 +164,23 @@
     }
   }
 
+  function clear() {
+    data = null;
+    id = null;
+    title = null;
+    join = null;
+    description = null;
+    payment = null;
+    eventDate = null;
+    eventTime = null;
+    focus();
+  }
+
+  function clearAll() {
+    clear();
+    select.set(null);
+  }
+
   // Dialog support (start)
 	const deleteButton = async () => {
     closeDialog();
@@ -197,21 +199,22 @@
   // Dialog support (end)
 
   function toDate(ldt) {
-    if (ldt)
-      return ldt[1] + "/" + ldt[2] + "/" + ldt[0];
-    else
-      return null;
+    if (ldt) {
+      return ldt[0] + '-' + zeroPad(ldt[1]) + "-" + zeroPad(ldt[2]);
+    }
+    return null;
   }
   function toTime(ldt) {
     if (ldt) {
-      if (ldt[4] < 10) {
-        return ldt[3] + ':0' + ldt[4];
-      } else {
-        return ldt[3] + ':' + ldt[4];
-      }
-    } else {
-      return null;
+      return zeroPad(ldt[3]) + ':' + zeroPad(ldt[4]);
     }
+    return null;
+  }
+  function zeroPad(value) {
+    if (value < 10)
+      return '0' + value;
+    else
+      return value;
   }
   function toDateTime(ldt) {
     if (ldt) {
@@ -240,18 +243,10 @@ regarding how to pay, thus implying it is a free presentation.</p>
   <div class=block>
     <div class=label>Date</div>
     <input id="eventDate" type="date" bind:value={eventDate}>
-    {#if data && data.eventDate}
-      <i>was : {toDate(data.eventDate)}</i>
-    {/if}
   </div>
   <div class=block>
     <div class=label>Time</div>
     <input id="eventDate" type="time" bind:value={eventTime}>
-    {#if data && data.eventDate}
-      <i>was : {toTime(data.eventDate)} (24 hour)</i>
-    {:else}
-      <i>e.g. 10:25 AM</i>
-    {/if}
   </div>
   <p></p>
   <Textarea label="Description" vwidth="300px" vheight="100px" bind:value={description}/>
