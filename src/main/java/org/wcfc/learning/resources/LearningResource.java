@@ -30,6 +30,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.text.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -104,13 +105,13 @@ public class LearningResource {
 		Jws<Claims> claims = AuthUtils.instance().validateCookie(cookie);
 		User user = User.getWithClaims(claims);
 		
-		String title = request.get("title");
-		String description = request.get("description"); 
+		String title = StringEscapeUtils.escapeHtml4(request.get("title"));
+		String description = StringEscapeUtils.escapeHtml4(request.get("description")); 
 		String eventDate = request.get("eventDate");
 		String eventTime = request.get("eventTime"); 
 		String join = request.get("join");
 		String payment = request.get("payment");
-	
+
 		LocalDateTime dateTime = LocalDateTime.parse(eventDate + " " + eventTime, formatter);
 
 		Event event = new Event(user, title, description, dateTime, join, payment);
@@ -131,8 +132,8 @@ public class LearningResource {
 		@SuppressWarnings("unused")
 		User user = User.getWithClaims(claims);
 		
-		String title = request.get("title");
-		String description = request.get("description"); 
+		String title = StringEscapeUtils.escapeHtml4(request.get("title"));
+		String description = StringEscapeUtils.escapeHtml4(request.get("description")); 
 		String eventDate = request.get("eventDate");
 		String eventTime = request.get("eventTime"); 
 		String join = request.get("join");
