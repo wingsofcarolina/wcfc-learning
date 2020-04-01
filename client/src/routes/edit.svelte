@@ -180,7 +180,7 @@
   }
 
   // Dialog support (start)
-	const confirmButton = async () => {
+	const deleteButton = async () => {
     closeDialog();
     deleteEvent();
 	}
@@ -190,7 +190,7 @@
 		if (el) el.style.visibility = "hidden";
 	}
 
-	function deleteButton() {
+	function dialogButton() {
 		var el = document.getElementById("dialog");
 		if (el) el.style.visibility = "visible";
 	}
@@ -266,7 +266,7 @@ regarding how to pay, thus implying it is a free presentation.</p>
   <button type="button" on:click={updateEvent.bind()}>Update</button>
   <button type="button" on:click={clearAll.bind()}>Clear</button>
   &nbsp;&nbsp;
-  <button type="button" on:click={deleteButton.bind()}>Delete</button>
+  <button type="button" on:click={dialogButton.bind()}>Delete</button>
   {:else}
   <button type="button" on:click={addEvent.bind()}>Add</button>
   <button type="button" on:click={clearAll.bind()}>Clear</button>
@@ -277,7 +277,7 @@ regarding how to pay, thus implying it is a free presentation.</p>
   <div>
     <p>Are you sure you want to delete this event?</p>
     <button on:click={closeDialog.bind()}>Cancel</button>
-    <button on:click={confirmButton.bind()}>Delete</button>
+    <button on:click={deleteButton.bind()}>Delete</button>
   </div>
 </div>
 
