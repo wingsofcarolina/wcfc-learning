@@ -3,6 +3,7 @@
   import { goto } from '@sapper/app';
   import { notifier } from '@beyonk/svelte-notifications'
   import { user, server, select } from '../store.js'
+  import anchorme from 'anchorme'
   import Separator from '../components/Separator.svelte'
 
   let data;
@@ -103,14 +104,14 @@
     </div>
     <div class="description_box">
       <b>Description :</b><br>
-      <div class="description">{data.description}</div>
+      <div class="description">{@html anchorme(data.description)}</div>
     </div>
 
     <div class="join_box">
       <b>Join :</b><br>
       <div class="join">
         {#if data.join}
-          {data.join}
+          {@html anchorme(data.join)}
         {:else}
           Not specified.
         {/if}
@@ -120,7 +121,7 @@
     <div class="payment_box">
       <b>Payment :</b><br>
       {#if data.payment}
-        <div class="payment">{data.payment}</div>
+        <div class="payment">{@html anchorme(data.payment)}</div>
       {:else}
         Not specified.
       {/if}
@@ -139,8 +140,8 @@
   <div id="dialog">
     <div>
       <p>Are you sure you want to delete this event?</p>
-      <button on:click={closeDialog.bind()}>Cancel</button>
-      <button on:click={deleteButton.bind()}>Delete</button>
+      <button class=dialogButton on:click={closeDialog.bind()}>Cancel</button>
+      <button class=dialogButton on:click={deleteButton.bind()}>Delete</button>
     </div>
   </div>
 </div>
