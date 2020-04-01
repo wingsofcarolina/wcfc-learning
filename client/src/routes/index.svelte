@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '@sapper/app';
 	import { notifier } from '@beyonk/svelte-notifications'
-	import { user, server, select } from '../store.js'
+	import { user, server, select, ideaId } from '../store.js'
 	import { getSanitizingConverter } from 'pagedown';
 	import Event from '../components/Event.svelte'
 
@@ -91,6 +91,7 @@
 	function dialog() {
 		if ($user && $user.admin == true) {
 			select.set(id);
+			ideaId.set(null);
 			goto('/manage');
 	 	} else {
 			feedback = "";

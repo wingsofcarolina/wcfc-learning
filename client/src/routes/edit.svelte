@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { goto } from '@sapper/app';
-  import { user, server, select } from '../store.js'
+  import { user, server, select, ideaId } from '../store.js'
   import { notifier } from '@beyonk/svelte-notifications'
   import Textfield from '../components/Textfield.svelte'
   import Textarea from '../components/Textarea.svelte'
@@ -24,6 +24,9 @@
     if ($select != null) {
       id = $select;
       getEvent();
+    } else if ($ideaId != null) {
+      id = $ideaId;
+      getIdea();
     }
     focus();
   });
@@ -60,6 +63,29 @@
       join = data.join;
       description = data.description;
       payment = data.payment;
+    }
+  }
+
+  const getIdea = async () => {
+    var url;
+    url = $server + '/api/idea/' + $ideaId;
+    const response = await fetch( url, {
+      method: "get",
+      withCredentials: true,
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      }
+    });
+    if ( ! response.ok) {
+      notifier.danger('Retrieval of idea failed');
+    } else {
+      data = await response.json();
+      id = data.ideaId;
+      title = "";
+      join = "";
+      payment = "";
+      description = data.description;
     }
   }
 
@@ -116,7 +142,7 @@
 			withCredentials: true
 		});
     if ( ! response.ok) {
-      notifier.warning('Event not found.');
+      notifier.warning('Event not deleted.');
     }
     goto('/');
 	}
@@ -153,18 +179,46 @@
     }
   }
 
+  // Dialog support (start)
+	const confirmButton = async () => {
+    closeDialog();
+    deleteEvent();
+	}
+
+	function closeDialog() {
+		var el = document.getElementById("dialog");
+		if (el) el.style.visibility = "hidden";
+	}
+
+	function deleteButton() {
+		var el = document.getElementById("dialog");
+		if (el) el.style.visibility = "visible";
+	}
+  // Dialog support (end)
+
   function toDate(ldt) {
-    return ldt[1] + "/" + ldt[2] + "/" + ldt[0];
+    if (ldt)
+      return ldt[1] + "/" + ldt[2] + "/" + ldt[0];
+    else
+      return null;
   }
   function toTime(ldt) {
-    if (ldt[4] < 10) {
-      return ldt[3] + ':0' + ldt[4];
+    if (ldt) {
+      if (ldt[4] < 10) {
+        return ldt[3] + ':0' + ldt[4];
+      } else {
+        return ldt[3] + ':' + ldt[4];
+      }
     } else {
-      return ldt[3] + ':' + ldt[4];
+      return null;
     }
   }
   function toDateTime(ldt) {
-    return toDate(ldt) + "  " + toTime(ldt);
+    if (ldt) {
+      return toDate(ldt) + "  " + toTime(ldt);
+    } else {
+      return null;
+    }
   }
 </script>
 
@@ -180,52 +234,62 @@
 field, and if left empty will result in no information provided to the attendees
 regarding how to pay, thus implying it is a free presentation.</p>
 
-<div class=line>
-<Textfield label="Title" lwidth="100px" vwidth="300px" bind:value={title} focused />
-<p></p>
-<div class=block>
-  <div class=label>Date</div>
-  <input id="eventDate" type="date" bind:value={eventDate}>
-  {#if data}
-    <i>was : {toDate(data.eventDate)}</i>
-  {/if}
-</div>
-<div class=block>
-  <div class=label>Time</div>
-  <input id="eventDate" type="time" bind:value={eventTime}>
-  {#if data}
-    <i>was : {toTime(data.eventDate)} (24 hour)</i>
-  {:else}
-    <i>e.g. 10:25 AM</i>
-  {/if}
-</div>
-<p></p>
-<Textarea label="Description" vwidth="300px" vheight="100px" bind:value={description}/>
-<p></p>
-<Textfield label="Join" lwidth="100px" vwidth="300px" bind:value={join} />
-<p></p>
-<Textfield label="Payment" lwidth="100px" vwidth="300px" bind:value={payment} />
+<div class=presentation>
+  <Textfield label="Title" lwidth="100px" vwidth="300px" bind:value={title} focused />
+  <p></p>
+  <div class=block>
+    <div class=label>Date</div>
+    <input id="eventDate" type="date" bind:value={eventDate}>
+    {#if data && data.eventDate}
+      <i>was : {toDate(data.eventDate)}</i>
+    {/if}
+  </div>
+  <div class=block>
+    <div class=label>Time</div>
+    <input id="eventDate" type="time" bind:value={eventTime}>
+    {#if data && data.eventDate}
+      <i>was : {toTime(data.eventDate)} (24 hour)</i>
+    {:else}
+      <i>e.g. 10:25 AM</i>
+    {/if}
+  </div>
+  <p></p>
+  <Textarea label="Description" vwidth="300px" vheight="100px" bind:value={description}/>
+  <p></p>
+  <Textfield label="Join" lwidth="100px" vwidth="300px" bind:value={join} />
+  <p></p>
+  <Textfield label="Payment" lwidth="100px" vwidth="300px" bind:value={payment} />
 </div>
 
 <div class=buttons>
-{#if data}
-<button type="button" on:click={updateEvent.bind()}>Update</button>
-<button type="button" on:click={clearAll.bind()}>Clear</button>
-&nbsp;&nbsp;
-<button type="button" on:click={deleteEvent.bind()}>Delete</button>
-{:else}
-<button type="button" on:click={addEvent.bind()}>Add</button>
-<button type="button" on:click={clearAll.bind()}>Clear</button>
-{/if}
+  {#if data}
+  <button type="button" on:click={updateEvent.bind()}>Update</button>
+  <button type="button" on:click={clearAll.bind()}>Clear</button>
+  &nbsp;&nbsp;
+  <button type="button" on:click={deleteButton.bind()}>Delete</button>
+  {:else}
+  <button type="button" on:click={addEvent.bind()}>Add</button>
+  <button type="button" on:click={clearAll.bind()}>Clear</button>
+  {/if}
 </div>
+
+<div id="dialog">
+  <div>
+    <p>Are you sure you want to delete this event?</p>
+    <button on:click={closeDialog.bind()}>Cancel</button>
+    <button on:click={confirmButton.bind()}>Delete</button>
+  </div>
+</div>
+
 {:else}
+
 <p> You are not logged in as an administrative user. Therefore, you are not
 granted management rights. Contact dfrye@planez.co if you feel you are getting
 this message in error. </p>
 {/if}
 
 <style>
-.line {
+.presentation {
   height: auto;
   padding-top: 10px;
 }
@@ -241,5 +305,35 @@ this message in error. </p>
 .buttons {
   margin-top: 20px;
   margin-left: 100px;
+}
+
+#dialog {
+  visibility: hidden;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  z-index: 1000;
+}
+#dialog div {
+  margin: 100px auto;
+  background-color: #f2f2f2;
+  border-radius: 10px;
+  -webkit-border-radius: 10px;
+  -moz-border-radius:  10px;
+  border:1px solid #666666;
+  padding:15px;
+  text-align:center;
+  font-weight: bold;
+  font-size: 15px;
+  border: 3px solid #cccccc;
+  position: absolute;
+  left: 50%;
+  top: 100px;
+  transform: translate(-50%, -50%);
+  -ms-transform: translate(-50%, -50%);
+  -webkit-transform: translate(-50%, -50%);
 }
 </style>
