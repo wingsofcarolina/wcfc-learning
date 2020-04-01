@@ -30,6 +30,7 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.text.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -93,8 +94,7 @@ public class IdeaResource {
 		User user = User.getWithClaims(claims);
 		
 		String description = request.get("description"); 
-	
-		Idea idea = new Idea(user, description);
+		Idea idea = new Idea(user, StringEscapeUtils.escapeHtml4(description));
 		idea.save();
 		
 		Slack.instance().sendMessage("Idea ID " + idea.getIdeaId() + " added.");
