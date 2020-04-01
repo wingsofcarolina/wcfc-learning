@@ -32,7 +32,7 @@
 	<div class="left"><a class:selected='{segment === undefined}' href='.'>home</a></div>
   <div class="left"><a class:selected='{segment === "search"}' href='search'>search</a></div>
   {#if $user && $user.admin == true}
-  <div class="left"><a class:selected='{segment === "add"}' href='add'>add</a></div>
+  <div class="left"><a class:selected='{segment === "edit"}' href='edit'>edit</a></div>
 	{/if}
   <div class="left"><a class:selected='{segment === "ideas"}' href='ideas'>ideas</a></div>
   <div class="left"><a class:selected='{segment === "about"}' href='about'>about</a></div>

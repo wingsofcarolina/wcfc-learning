@@ -169,10 +169,10 @@
 </script>
 
 <svelte:head>
-	<title>Add</title>
+	<title>Add/Modify</title>
 </svelte:head>
 
-<h1>Add Event</h1>
+<h1>Add/Modify Event</h1>
 
 {#if $user && $user.anonymous != true}
 
