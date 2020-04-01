@@ -6,8 +6,6 @@
   import Textfield from '../components/Textfield.svelte'
   import Textarea from '../components/Textarea.svelte'
 
-  var options =  { year: 'numeric', month: '2-digit', day: '2-digit' };
-
   let elm;
   let val;
   let id = null;
