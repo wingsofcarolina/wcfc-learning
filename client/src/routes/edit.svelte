@@ -262,7 +262,7 @@ regarding how to pay, thus implying it is a free presentation.</p>
 </div>
 
 <div class=buttons>
-  {#if data}
+  {#if data && $ideaId == null}
   <button type="button" on:click={updateEvent.bind()}>Update</button>
   <button type="button" on:click={clearAll.bind()}>Clear</button>
   &nbsp;&nbsp;

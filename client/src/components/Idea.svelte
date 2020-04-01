@@ -19,7 +19,11 @@
 </script>
 
 <div class=bag-fields>
-  <div class="bag-label clickable" on:click={sayHello.bind()}>{idea.ideaId}</div>
+  {#if $user.anonymous == true}
+    <div class="bag-label">{idea.ideaId}</div>
+  {:else}
+    <div class="bag-label clickable" on:click={sayHello.bind()}>{idea.ideaId}</div>
+  {/if}
   <div class=bag-owner>{idea.owner.name}</div>
   <div class=bag-desc>{idea.description}</div>
 </div>
