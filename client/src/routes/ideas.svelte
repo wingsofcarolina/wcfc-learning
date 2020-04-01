@@ -13,10 +13,12 @@
   let targetId = null;
 
   const focus = async () => {
-    window.setTimeout(function ()
-    {
-      val.focus();
-    }, 0);
+    if ($user && $user.anonymous != true) {
+      window.setTimeout(function ()
+      {
+        val.focus();
+      }, 0);
+    }
   }
 
   onMount(function() {
