@@ -33,10 +33,38 @@
     }
   }
 
-  const modifyEvent = async () => {
+  const deleteEvent = async () => {
+	  const response = await fetch( $server + '/api/event/' + data.eventId, {
+      method: "delete",
+			withCredentials: true
+		});
+    if ( ! response.ok) {
+      notifier.warning('Event not deleted.');
+    }
+    goto('/');
+	}
+
+  const editEvent = async () => {
     select.set(data.eventId);
     goto('/edit');
   }
+
+  // Dialog support (start)
+	const deleteButton = async () => {
+    closeDialog();
+    deleteEvent();
+	}
+
+	function closeDialog() {
+		var el = document.getElementById("dialog");
+		if (el) el.style.visibility = "hidden";
+	}
+
+	function dialogButton() {
+		var el = document.getElementById("dialog");
+		if (el) el.style.visibility = "visible";
+	}
+  // Dialog support (end)
 
   function toDate(ldt) {
     return ldt[1] + "/" + ldt[2] + "/" + ldt[0];
@@ -53,43 +81,61 @@
   }
 </script>
 
-{#if data}
-<h1>{data.title}</h1>
-<div class="presented">Presented on
-    <span id="date">{toDate(data.eventDate)}</span> at
-    <span id="date">{toTime(data.eventDate)}</span>
-    by <span id="owner">{data.owner.name}</span>
-</div>
-<div class="description_box">
-  <b>Description :</b><br>
-  <div class="description">{data.description}</div>
-</div>
+<div class=presentation>
+  {#if data}
+    <h1>{data.title}</h1>
+    <div class="presented">Presented on
+        <span id="date">{toDate(data.eventDate)}</span> at
+        <span id="date">{toTime(data.eventDate)}</span>
+        by <span id="owner">{data.owner.name}</span>
+    </div>
+    <div class="description_box">
+      <b>Description :</b><br>
+      <div class="description">{data.description}</div>
+    </div>
 
-<div class="join_box">
-  <b>Join :</b><br>
-  <div class="join">
-    {#if data.join}
-      {data.join}
-    {:else}
-      Not specified.
+    <div class="join_box">
+      <b>Join :</b><br>
+      <div class="join">
+        {#if data.join}
+          {data.join}
+        {:else}
+          Not specified.
+        {/if}
+      </div>
+    </div>
+
+    <div class="payment_box">
+      <b>Payment :</b><br>
+      {#if data.payment}
+        <div class="payment">{data.payment}</div>
+      {:else}
+        Not specified.
+      {/if}
+    </div>
+
+    {#if $user && ($user.userId == data.owner.userId)}
+      <div class=buttons>
+        {#if data}
+        <button type="button" on:click={editEvent.bind()}>Edit</button>
+        <button type="button" on:click={dialogButton.bind()}>Delete</button>
+        {/if}
+      </div>
     {/if}
+  {/if}
+
+  <div id="dialog">
+    <div>
+      <p>Are you sure you want to delete this event?</p>
+      <button on:click={closeDialog.bind()}>Cancel</button>
+      <button on:click={deleteButton.bind()}>Delete</button>
+    </div>
   </div>
 </div>
 
-<div class="payment_box">
-  <b>Payment :</b><br>
-  <div class="payment">{data.payment}</div>
-</div>
-{/if}
-
-{#if (data && $user) && ($user.userId == data.owner.userId)}
-<div class=buttons>
-{#if data}
-<button type="button" on:click={modifyEvent.bind()}>Modify Your Event</button>
-{/if}
-</div>{/if}
-
 <style>
+.presentation {
+}
 .presented {
   margin-bottom: 10px;
 }
@@ -103,13 +149,47 @@
   margin: 10px;
 }
 .buttons {
-  margin-top: 20px;
-  margin-left: 100px;
+  margin-top: 10px;
+  margin: 10px;
 }
 #date {
   font-weight: bold;
 }
 #owner {
   font-weight: bold;
+}
+
+.dialogButton {
+  padding-right: 10px;
+  padding-left: 10px;
+}
+#dialog {
+  visibility: hidden;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  z-index: 1000;
+}
+#dialog div {
+  margin: 100px auto;
+  background-color: #f2f2f2;
+  border-radius: 10px;
+  -webkit-border-radius: 10px;
+  -moz-border-radius:  10px;
+  border:1px solid #666666;
+  padding:15px;
+  text-align:center;
+  font-weight: bold;
+  font-size: 15px;
+  border: 3px solid #cccccc;
+  position: absolute;
+  left: 50%;
+  top: 100px;
+  transform: translate(-50%, -50%);
+  -ms-transform: translate(-50%, -50%);
+  -webkit-transform: translate(-50%, -50%);
 }
 </style>
