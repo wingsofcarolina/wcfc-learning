@@ -1,11 +1,12 @@
 package org.wcfc.learning.domain;
 
-import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 
 import org.bson.types.ObjectId;
 import org.mongodb.morphia.annotations.Id;
+import org.mongodb.morphia.annotations.PostLoad;
+import org.mongodb.morphia.annotations.Reference;
 import org.wcfc.learning.domain.dao.IdeaDAO;
 import org.wcfc.learning.domain.persistence.Persistence;
 
@@ -20,6 +21,9 @@ public class Idea {
 	@JsonIgnore
 	private ObjectId id;
 	@JsonProperty private Long ideaId;
+	@Reference
+	@JsonProperty private User author;
+	@Deprecated
 	@JsonProperty private User owner;
 	@JsonProperty private String description;
 	@JsonProperty private Date createdDate = new Date();
@@ -29,11 +33,21 @@ public class Idea {
 	public Idea() {
 	}
 
-	public Idea(User owner, String description) {
+	public Idea(User author, String description) {
 		super();
-		this.owner = owner;
+		this.author = author;
 		this.description = description;
 		this.ideaId = Persistence.instance().getID(ID_KEY, 1000);
+	}
+
+	@PostLoad
+	protected void handlePresenter() {
+		if (owner != null && author == null) {
+			author = User.getByUserId(owner.getUserId());
+			owner = null;
+			System.out.println("Updated the author in idea " + ideaId);
+		}
+		save();
 	}
 
 	public ObjectId getId() {
@@ -52,16 +66,24 @@ public class Idea {
 		this.ideaId = ideaId;
 	}
 
+	public User getAuthor() {
+		return author;
+	}
+
+	public void setAuthor(User author) {
+		this.author = author;
+	}
+
+	public void setCreatedDate(Date createdDate) {
+		this.createdDate = createdDate;
+	}
+
 	public String getDescription() {
 		return description;
 	}
 
 	public void setDescription(String description) {
 		this.description = description;
-	}
-
-	public User getOwner() {
-		return owner;
 	}
 
 	public Date getCreatedDate() {

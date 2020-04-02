@@ -24,7 +24,7 @@
   {:else}
     <div class="bag-label">{idea.ideaId}</div>
   {/if}
-  <div class=bag-owner>{idea.owner.name}</div>
+  <div class=bag-author>{idea.author.name}</div>
   <div class=bag-desc>{idea.description}</div>
 </div>
 
@@ -48,8 +48,8 @@
   background-clip:content-box;
 }
 
-.bag-owner {
-  width: 15%;
+.bag-author {
+  width: 20%;
   height: auto;
   padding-top: 5px;
   box-sizing: border-box;
@@ -57,7 +57,7 @@
 }
 
 .bag-desc {
-  width: 75%;
+  width: 70%;
   height: auto;
   padding-top: 5px;
   box-sizing: border-box;

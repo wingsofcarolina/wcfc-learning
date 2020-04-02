@@ -4,8 +4,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -51,7 +49,6 @@ public class IdeaResource {
 	private static final Logger LOG = LoggerFactory.getLogger(IdeaResource.class);
 	private static LearningConfiguration config;
 	private SimpleDateFormat dateFormatGmt;
-	private DateTimeFormatter formatter;
 
 	@SuppressWarnings("static-access")
 	public IdeaResource(LearningConfiguration config) throws IOException {
@@ -60,7 +57,6 @@ public class IdeaResource {
 		// Get the startup date/time format in GMT
 		dateFormatGmt = new SimpleDateFormat("yyyy-MMM-dd HH:mm:ss");
 		dateFormatGmt.setTimeZone(TimeZone.getTimeZone("GMT"));
-		formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 	}
 	
 	@GET

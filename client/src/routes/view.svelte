@@ -100,7 +100,7 @@
     <div class="presented">Presented on
         <span id="date">{toDate(data.eventDate)}</span> at
         <span id="date">{toTime(data.eventDate)}</span>
-        by <span id="owner">{data.owner.name}</span>
+        by <span id="presenter">{data.presenter.name}</span>
     </div>
     <div class="description_box">
       <b>Description :</b><br>
@@ -127,7 +127,7 @@
       {/if}
     </div>
 
-    {#if $user && ($user.userId == data.owner.userId)}
+    {#if $user && ($user.userId == data.presenter.userId)}
       <div class=buttons>
         {#if data}
         <button type="button" on:click={editEvent.bind()}>Edit</button>
@@ -168,7 +168,7 @@
 #date {
   font-weight: bold;
 }
-#owner {
+#presenter {
   font-weight: bold;
 }
 

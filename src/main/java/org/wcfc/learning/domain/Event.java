@@ -6,6 +6,8 @@ import java.util.List;
 
 import org.bson.types.ObjectId;
 import org.mongodb.morphia.annotations.Id;
+import org.mongodb.morphia.annotations.PostLoad;
+import org.mongodb.morphia.annotations.Reference;
 import org.wcfc.learning.domain.dao.EventDAO;
 import org.wcfc.learning.domain.persistence.Persistence;
 
@@ -20,6 +22,9 @@ public class Event {
 	@JsonIgnore
 	private ObjectId id;
 	@JsonProperty private Long eventId;
+	@Reference
+	@JsonProperty private User presenter;
+	@Deprecated
 	@JsonProperty private User owner;
 	@JsonProperty private String title;
 	@JsonProperty private String description;
@@ -33,15 +38,25 @@ public class Event {
 	public Event() {
 	}
 
-	public Event(User owner, String title, String description, LocalDateTime eventDate, String join, String payment) {
+	public Event(User presenter, String title, String description, LocalDateTime eventDate, String join, String payment) {
 		super();
-		this.owner = owner;
+		this.presenter = presenter;
 		this.title = title;
 		this.description = description;
 		this.eventDate = eventDate;
 		this.join = join;
 		this.payment = payment;
 		this.eventId = Persistence.instance().getID(ID_KEY, 1000);
+	}
+
+	@PostLoad
+	protected void handlePresenter() {
+		if (owner != null && presenter == null) {
+			presenter = User.getByUserId(owner.getUserId());
+			owner = null;
+			System.out.println("Updated the presenter in event " + eventId);
+		}
+		save();
 	}
 
 	public Long getEventId() {
@@ -52,12 +67,12 @@ public class Event {
 		this.eventId = eventId;
 	}
 
-	public User getOwner() {
-		return owner;
+	public User getPresenter() {
+		return presenter;
 	}
 
-	public void setOwner(User owner) {
-		this.owner = owner;
+	public void setPresenter(User presenter) {
+		this.presenter = presenter;
 	}
 
 	public String getTitle() {
