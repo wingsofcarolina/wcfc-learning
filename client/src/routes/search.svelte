@@ -92,7 +92,7 @@ events. </p>
 {#if data}
 <div class=events>
   {#each data as event }
-    <Event id={event.eventId} date={event.eventDate} owner={event.owner} title={event.title} />
+    <Event event={event} />
   {/each}
 </div>
 {/if}
