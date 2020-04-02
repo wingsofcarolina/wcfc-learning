@@ -97,7 +97,7 @@ public class IdeaResource {
 		Idea idea = new Idea(user, StringEscapeUtils.escapeHtml4(description));
 		idea.save();
 		
-		Slack.instance().sendMessage("Idea ID " + idea.getIdeaId() + " added.");
+		Slack.instance().sendMessage("Idea ID " + idea.getIdeaId() + " added by " + user.getEmail());
 		
 		return Response.ok().entity(idea).build();
 	}
@@ -119,7 +119,7 @@ public class IdeaResource {
 		idea.setDescription(description);
 		idea.save();
 		
-		Slack.instance().sendMessage("Idea ID " + idea.getIdeaId() + " updated.");
+		Slack.instance().sendMessage("Idea ID " + idea.getIdeaId() + " updated by " + user.getEmail());
 
 		return Response.ok().entity(idea).build();
 	}
@@ -137,7 +137,7 @@ public class IdeaResource {
 		Idea idea = Idea.getByIdeaId(id);
 		idea.delete();
 
-		Slack.instance().sendMessage("Idea ID " + idea.getIdeaId() + " deleted.");
+		Slack.instance().sendMessage("Idea ID " + idea.getIdeaId() + " deleted by " + user.getEmail());
 
 		return Response.ok().entity(idea).build();
 	}
