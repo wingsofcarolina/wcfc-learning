@@ -117,7 +117,7 @@ public class LearningResource {
 		Event event = new Event(user, title, description, dateTime, join, payment);
 		event.save();
 		
-		Slack.instance().sendMessage("Event ID " + event.getEventId() + " added.");
+		Slack.instance().sendMessage("Event ID " + event.getEventId() + " added by " + user.getEmail());
 		return Response.ok().entity(event).build();
 	}
 	
@@ -148,7 +148,7 @@ public class LearningResource {
 		event.setEventDate(dateTime);
 		event.save();
 		
-		Slack.instance().sendMessage("Event ID " + event.getEventId() + " updated.");
+		Slack.instance().sendMessage("Event ID " + event.getEventId() + " updated by " + user.getEmail());
 
 		return Response.ok().entity(event).build();
 	}
@@ -166,7 +166,7 @@ public class LearningResource {
 		Event event = Event.getByEventId(id);
 		event.delete();
 
-		Slack.instance().sendMessage("Event ID " + event.getEventId() + " deleted.");
+		Slack.instance().sendMessage("Event ID " + event.getEventId() + " deleted by " + user.getEmail());
 
 		return Response.ok().entity(event).build();
 	}
