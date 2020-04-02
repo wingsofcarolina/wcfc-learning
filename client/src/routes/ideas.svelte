@@ -135,6 +135,7 @@
 
 {#if data}
 <div class=ideas>
+  <Idea header />
   {#each data as idea }
     <Idea on:message={handleIdeaEvent} idea={idea} />
   {/each}

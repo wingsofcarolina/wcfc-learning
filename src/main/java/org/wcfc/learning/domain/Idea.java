@@ -23,8 +23,6 @@ public class Idea {
 	@JsonProperty private Long ideaId;
 	@Reference
 	@JsonProperty private User author;
-	@Deprecated
-	@JsonProperty private User owner;
 	@JsonProperty private String description;
 	@JsonProperty private Date createdDate = new Date();
 	
@@ -38,16 +36,6 @@ public class Idea {
 		this.author = author;
 		this.description = description;
 		this.ideaId = Persistence.instance().getID(ID_KEY, 1000);
-	}
-
-	@PostLoad
-	protected void handlePresenter() {
-		if (owner != null && author == null) {
-			author = User.getByUserId(owner.getUserId());
-			owner = null;
-			System.out.println("Updated the author in idea " + ideaId);
-		}
-		save();
 	}
 
 	public ObjectId getId() {

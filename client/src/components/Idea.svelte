@@ -7,6 +7,7 @@
 	const dispatch = createEventDispatcher();
 
   export let idea;
+  export let header = false;
 
   onMount(function() {
   });
@@ -18,17 +19,30 @@
   }
 </script>
 
+{#if header}
 <div class=bag-fields>
-  {#if $user && $user.anonymous != true}
-    <div class="bag-label clickable" on:click={sayHello.bind()}>{idea.ideaId}</div>
-  {:else}
-    <div class="bag-label">{idea.ideaId}</div>
-  {/if}
-  <div class=bag-author>{idea.author.name}</div>
-  <div class=bag-desc>{idea.description}</div>
-</div>
+    <div class="bag-label header">ID</div>
+    <div class="bag-author header">Author</div>
+    <div class="bag-desc header">Title</div>
+  </div>
+  <hr>
+{:else}
+  <div class=bag-fields>
+    {#if $user && $user.anonymous != true}
+      <div class="bag-label clickable" on:click={sayHello.bind()}>{idea.ideaId}</div>
+    {:else}
+      <div class="bag-label">{idea.ideaId}</div>
+    {/if}
+    <div class=bag-author>{idea.author.name}</div>
+    <div class=bag-desc>{idea.description}</div>
+  </div>
+{/if}
 
 <style>
+.header {
+  font-weight: bold;
+}
+
 .clickable {
   color: #3968b3;
   cursor: pointer;

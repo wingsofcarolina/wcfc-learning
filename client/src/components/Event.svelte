@@ -44,20 +44,20 @@
 </script>
 
 {#if header}
-<div class=bag-fields>
-  <div class="bag-id header">ID</div>
-  <div class="bag-date header">Date</div>
-  <div class="bag-presenter header">Presenter</div>
-  <div class="bag-title header">Title</div>
-</div>
-<hr>
+  <div class=bag-fields>
+    <div class="bag-id header">ID</div>
+    <div class="bag-date header">Date</div>
+    <div class="bag-presenter header">Presenter</div>
+    <div class="bag-title header">Title</div>
+  </div>
+  <hr>
 {:else}
-<div class=bag-fields>
-  <div class="bag-id clickable" on:click={view.bind()}>{event.eventId}</div>
-  <div class=bag-date>{toDateTime(event.eventDate)}</div>
-  <div class=bag-presenter>{event.presenter.name}</div>
-  <div class=bag-title>{event.title}</div>
-</div>
+  <div class=bag-fields>
+    <div class="bag-id clickable" on:click={view.bind()}>{event.eventId}</div>
+    <div class=bag-date>{toDateTime(event.eventDate)}</div>
+    <div class=bag-presenter>{event.presenter.name}</div>
+    <div class=bag-title>{event.title}</div>
+  </div>
 {/if}
 
 <style>

@@ -24,8 +24,6 @@ public class Event {
 	@JsonProperty private Long eventId;
 	@Reference
 	@JsonProperty private User presenter;
-	@Deprecated
-	@JsonProperty private User owner;
 	@JsonProperty private String title;
 	@JsonProperty private String description;
 	@JsonProperty private String join;
@@ -47,16 +45,6 @@ public class Event {
 		this.join = join;
 		this.payment = payment;
 		this.eventId = Persistence.instance().getID(ID_KEY, 1000);
-	}
-
-	@PostLoad
-	protected void handlePresenter() {
-		if (owner != null && presenter == null) {
-			presenter = User.getByUserId(owner.getUserId());
-			owner = null;
-			System.out.println("Updated the presenter in event " + eventId);
-		}
-		save();
 	}
 
 	public Long getEventId() {
