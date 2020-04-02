@@ -111,6 +111,7 @@
 <div class="presentation">
 	{#if data}
 	<div class=events>
+		<Event header />
 		{#each data as event }
 			<Event event={event} />
 		{/each}

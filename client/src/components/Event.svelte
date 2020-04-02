@@ -4,6 +4,7 @@
   import { user, server, select } from '../store.js'
 
   export let event;
+  export let header = false;
 
   onMount(function() {
   });
@@ -42,36 +43,68 @@
 	}
 </script>
 
-<div class=box>
-  <div class=label on:click={view.bind()}>{event.eventId}</div>
-  <div class=date>{toDateTime(event.eventDate)}</div>
-  <div class=owner>{event.owner.name}</div>
-  <div class=title>{event.title}</div>
+{#if header}
+<div class=bag-fields>
+  <div class="bag-id header">ID</div>
+  <div class="bag-date header">Date</div>
+  <div class="bag-owner header">Presenter</div>
+  <div class="bag-title header">Title</div>
 </div>
+<hr>
+{:else}
+<div class=bag-fields>
+  <div class="bag-id clickable" on:click={view.bind()}>{event.eventId}</div>
+  <div class=bag-date>{toDateTime(event.eventDate)}</div>
+  <div class=bag-owner>{event.owner.name}</div>
+  <div class=bag-title>{event.title}</div>
+</div>
+{/if}
 
 <style>
-.box {
-  position: relative;
-  width: 700px;
+.header {
+  font-weight: bold;
+}
+
+.clickable {
+  color: #3968b3;
+  cursor: pointer;
+}
+
+.bag-fields {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.bag-id {
+  width: 8%;
   height: auto;
-  background-color: #ffbf00;
+  padding-top: 5px;
+  box-sizing: border-box;
+  background-clip:content-box;
 }
-.label    {
-    float: left;
-    text-align: left;
-    color: #3968b3;
-    width: 50px;
-    cursor: pointer;
+
+.bag-date {
+  width: 18%;
+  height: auto;
+  padding-top: 5px;
+  box-sizing: border-box;
+  background-clip:content-box;
 }
-.date {
-  width: 150px;
-  float: left;
+
+.bag-owner {
+  width: 20%;
+  height: auto;
+  padding-top: 5px;
+  box-sizing: border-box;
+  background-clip:content-box;
 }
-.owner {
-  width: 150px;
-  float: left;
-}
-.title  {
-    background: #ffffff;
+
+.bag-title {
+  width: 54%;
+  height: auto;
+  padding-top: 5px;
+  box-sizing: border-box;
+  background-clip:content-box;
 }
 </style>
