@@ -118,9 +118,11 @@
 
 <h1>Ideas</h1>
 
-<p> Enter a new idea to add to the idea "parking lot" page.  </p>
-
 {#if $user && $user.anonymous != true}
+<p> Enter a new idea to add to the idea "parking lot" page. To either create a new
+    event from an existing idea, or to delete an idea, just click on the idea ID.
+</p>
+
 <div class=line>
   <div class=entry>
     <div class=label on:click={addIdea.bind()}>Add</div>
