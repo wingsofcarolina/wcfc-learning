@@ -28,7 +28,7 @@ const getVersion = async () => {
 
 <h1>About</h1>
 
-<p> The WCFC Learning System (version {version}) has been created to allow those
+<p> The WCFC Learning Center (version {version}) has been created to allow those
 members of the WCFC community (primarily instructors) to communicate details of
 online events they are hosting. This system was created in the wake of the 2019/2020
 COVID-19 pandemic to support continuing training while flight operations at the

@@ -26,7 +26,7 @@
 
 <div class="banner">
   <div style="float:left;padding:10px;padding-right:30px;"><img src=/WCFC-logo.jpg alt="WCFC"></div>
-  <div style="float:right;margin-top:10px;">Wings of Carolina Learning System</div>
+  <div style="float:right;margin-top:10px;">Wings of Carolina Learning Center</div>
 </div>
 <div class="nav">
 	<div class="left"><a class:selected='{segment === undefined}' href='.'>home</a></div>
