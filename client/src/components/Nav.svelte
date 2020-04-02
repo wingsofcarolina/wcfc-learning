@@ -32,13 +32,16 @@
 	<div class="left"><a class:selected='{segment === undefined}' href='.'>home</a></div>
   <div class="left"><a class:selected='{segment === "search"}' href='search'>search</a></div>
   {#if $user && $user.admin == true}
-  <div class="left"><a class:selected='{segment === "edit"}' href='edit'>edit</a></div>
+  <div class="left"><a class:selected='{segment === "edit"}' href='edit'>add/edit</a></div>
 	{/if}
   <div class="left"><a class:selected='{segment === "ideas"}' href='ideas'>ideas</a></div>
   <div class="left"><a class:selected='{segment === "about"}' href='about'>about</a></div>
 	{#if $user && $user.anonymous != true}
 	<div class="right nav_button" on:click={logout.bind()}>{username()}</div>
   <div class="right"><a class:selected='{segment === "profile"}' href='profile'>profile</a></div>
+  {#if $user && $user.admin == true}
+  <div class="right"><a class:selected='{segment === "login"}' href='login'>register</a></div>
+  {/if}
 	{:else}
 	<div class="right"><a class:selected='{segment === "login"}' href='login'>login</a></div>
 	{/if}
