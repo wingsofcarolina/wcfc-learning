@@ -50,7 +50,7 @@ public class UserResource {
 	private LearningConfiguration config;
 	private SimpleDateFormat dateFormatGmt;
 	private Mailer mailer;
-	private String server = "https://learning.planez.co";
+	private String server = "https://learning.wingsofcarolina.org";
 
 	public UserResource(LearningConfiguration config) throws IOException {
 		this.config = config;
