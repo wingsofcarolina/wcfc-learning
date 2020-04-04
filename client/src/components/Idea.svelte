@@ -12,16 +12,27 @@
   onMount(function() {
   });
 
-  function sayHello(message) {
+  function doClick(message) {
     dispatch('message', {
+      action: 'select',
       id: idea.ideaId
     });
+  }
+
+  const doVote = async () => {
+    if ($user.anonymous != true) {
+      dispatch('message', {
+        action: 'vote',
+        id: idea.ideaId
+      });
+    }
   }
 </script>
 
 {#if header}
 <div class=bag-fields>
     <div class="bag-label header">ID</div>
+    <div class="bag-vote header">Votes</div>
     <div class="bag-author header">Author</div>
     <div class="bag-desc header">Title</div>
   </div>
@@ -29,10 +40,18 @@
 {:else}
   <div class=bag-fields>
     {#if $user && $user.anonymous != true}
-      <div class="bag-label clickable" on:click={sayHello.bind()}>{idea.ideaId}</div>
+      <div class="bag-label clickable" on:click={doClick.bind()}>{idea.ideaId}</div>
     {:else}
       <div class="bag-label">{idea.ideaId}</div>
     {/if}
+    <div class=bag-vote bag-vote-thumb>
+      <div class=thumb-image>
+        <img src="/thumbsup.png" alt=vote on:click={doVote.bind()}>
+      </div>
+      {#if idea.upvotes}
+        <div class=thumb-count>{idea.upvotes}</div>
+      {/if}
+    </div>
     <div class=bag-author>{idea.author.name}</div>
     <div class=bag-desc>{idea.description}</div>
   </div>
@@ -41,6 +60,16 @@
 <style>
 .header {
   font-weight: bold;
+}
+
+.thumb-image {
+  position: absolute;
+  margin-left: 20px;
+}
+.thumb-count {
+  position: absolute;
+  color: red;
+  transform: translate(-50%, -50%);
 }
 
 .clickable {
@@ -62,6 +91,14 @@
   background-clip:content-box;
 }
 
+.bag-vote {
+  width: 10%;
+  height: auto;
+  padding-top: 5px;
+  box-sizing: border-box;
+  background-clip:content-box;
+}
+
 .bag-author {
   width: 20%;
   height: auto;
@@ -71,7 +108,7 @@
 }
 
 .bag-desc {
-  width: 70%;
+  width: 60%;
   height: auto;
   padding-top: 5px;
   box-sizing: border-box;

@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -49,6 +50,7 @@ public class IdeaResource {
 	private static final Logger LOG = LoggerFactory.getLogger(IdeaResource.class);
 	private static LearningConfiguration config;
 	private SimpleDateFormat dateFormatGmt;
+	private VoteCache voteCache;
 
 	@SuppressWarnings("static-access")
 	public IdeaResource(LearningConfiguration config) throws IOException {
@@ -57,6 +59,8 @@ public class IdeaResource {
 		// Get the startup date/time format in GMT
 		dateFormatGmt = new SimpleDateFormat("yyyy-MMM-dd HH:mm:ss");
 		dateFormatGmt.setTimeZone(TimeZone.getTimeZone("GMT"));
+		
+		voteCache = new VoteCache();
 	}
 	
 	@GET
@@ -139,6 +143,31 @@ public class IdeaResource {
 	}
 
 	@POST
+	@Path("vote/{id}")
+	@Consumes(MediaType.APPLICATION_JSON)
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response voteForIdea(@CookieParam("wcfc.learning.token") Cookie cookie,
+			@PathParam("id") Long ideaId,
+			Map<String, String> request) throws AuthenticationException {
+		Jws<Claims> claims = AuthUtils.instance().validateCookie(cookie);
+		
+		Idea idea = null;
+		
+		@SuppressWarnings("unused")
+		User user = User.getWithClaims(claims);
+
+		if (voteCache.addVote(ideaId, user.getUserId())) {
+			idea = Idea.getByIdeaId(ideaId);
+			idea.incrementVote();
+			idea.save();
+
+			Slack.instance().sendMessage("Idea ID " + idea.getIdeaId() + " upvoted by " + user.getEmail());
+		}
+
+		return Response.ok().entity(idea).build();
+	}
+
+	@POST
 	@Path("search")
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(MediaType.APPLICATION_JSON)
@@ -205,6 +234,56 @@ public class IdeaResource {
 		    	LOG.info("IOException during manifest retrieval : {}", e1);
 		    }
 		    return null; 
+		}
+	}
+	
+	class VoteCache {
+		Map<Long,List<VoteEntry>> voteCache = new HashMap<Long,List<VoteEntry>>();
+		
+		protected boolean addVote(Long ideaId, String userId) {
+			List<VoteEntry> voterList = voteCache.get(ideaId);
+			if (voterList == null) {
+				voterList = new ArrayList<VoteEntry>();
+				voteCache.put(ideaId, voterList);
+			}
+			
+			boolean voterFound = voterFound(voterList, userId);
+			
+			if ( ! voterFound) {
+				VoteEntry ve = new VoteEntry(userId);
+				voterList.add(ve);
+			}
+			
+			return !voterFound;
+		}
+
+		private boolean voterFound(List<VoteEntry> voterList, String userId) {
+			boolean voterFound = false;
+			for (VoteEntry ve : voterList) {
+				if (userId.equals(ve.getUserId())) {
+					voterFound = true;
+				}
+			}
+			return voterFound;
+		}
+		
+	}
+		
+	class VoteEntry {
+		private String userId;
+		private LocalDateTime votedTime;
+
+		public VoteEntry(String userId) {
+			this.userId = userId;
+			this.votedTime = LocalDateTime.now();
+		}
+
+		public String getUserId() {
+			return userId;
+		}
+
+		public LocalDateTime getVotedTime() {
+			return votedTime;
 		}
 	}
 }

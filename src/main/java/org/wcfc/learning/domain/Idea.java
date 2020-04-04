@@ -25,6 +25,7 @@ public class Idea {
 	@JsonProperty private User author;
 	@JsonProperty private String description;
 	@JsonProperty private Date createdDate = new Date();
+	@JsonProperty private int upvotes;
 	
 	public static String ID_KEY = "idea";
 
@@ -35,6 +36,7 @@ public class Idea {
 		super();
 		this.author = author;
 		this.description = description;
+		this.upvotes = 0;
 		this.ideaId = Persistence.instance().getID(ID_KEY, 1000);
 	}
 
@@ -76,6 +78,14 @@ public class Idea {
 
 	public Date getCreatedDate() {
 		return createdDate;
+	}
+
+	public int getUpvotes() {
+		return upvotes;
+	}
+
+	public void incrementVote() {
+		upvotes++;
 	}
 
 	/*

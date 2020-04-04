@@ -80,6 +80,17 @@
     getIdeas();
 	}
 
+  const voteForIdea = async () => {
+	  const response = await fetch( $server + '/api/idea/vote/' + targetId, {
+      method: "post",
+			withCredentials: true
+		});
+    if ( ! response.ok) {
+      notifier.warning('Vote not registered for idea.');
+    }
+    getIdeas();
+	}
+
   function keypress(event) {
     if (event.code == 'Enter') {
       addIdea();
@@ -105,9 +116,14 @@
 	}
 
 	function handleIdeaEvent(event) {
+    let action = event.detail.action;
     targetId = event.detail.id;
-		var el = document.getElementById("dialog");
-		if (el) el.style.visibility = "visible";
+    if (action == 'select') {
+  		var el = document.getElementById("dialog");
+  		if (el) el.style.visibility = "visible";
+    } else if (action == 'vote') {
+      voteForIdea();
+    }
 	}
   // Dialog support (end)
 </script>
