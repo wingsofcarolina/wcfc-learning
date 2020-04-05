@@ -6,6 +6,10 @@
 
 	export let segment;
 
+  const login = async () => {
+    goto('/login');
+  }
+
 	const logout = async () => {
 		const response = await fetch( '/api/user/logout', {
 			method: "post",
@@ -18,33 +22,37 @@
 		goto('/');
 	}
 
-	function username() {
+  function username() {
 		var value = $user.email.substring(0, $user.email.indexOf('@'));
 		return value;
 	}
 </script>
 
 <div class="banner">
+  <div class=branding>
   <div style="float:left;padding:10px;padding-right:30px;"><img src=/WCFC-logo.jpg alt="WCFC"></div>
   <div style="float:right;margin-top:10px;">Wings of Carolina Learning Center</div>
+  </div>
+  {#if $user && $user.anonymous != true}
+    <div class="log-in-out nav_button" on:click={logout.bind()}>{username()}</div>
+  {:else}
+    <div class="log-in-out nav_button" on:click={login.bind()}>login</div>
+  {/if}
 </div>
 <div class="nav">
 	<div class="left"><a class:selected='{segment === undefined}' href='.'>home</a></div>
   <div class="left"><a class:selected='{segment === "search"}' href='search'>search</a></div>
   {#if $user && $user.admin == true}
-  <div class="left"><a class:selected='{segment === "edit"}' href='edit'>add/edit</a></div>
+    <div class="left"><a class:selected='{segment === "edit"}' href='edit'>add/edit</a></div>
 	{/if}
   <div class="left"><a class:selected='{segment === "ideas"}' href='ideas'>ideas</a></div>
   <div class="left"><a class:selected='{segment === "about"}' href='about'>about</a></div>
 	{#if $user && $user.anonymous != true}
-	<div class="right nav_button" on:click={logout.bind()}>{username()}</div>
-  <div class="right"><a class:selected='{segment === "profile"}' href='profile'>profile</a></div>
-  {#if $user && $user.admin == true}
-  <div class="right"><a class:selected='{segment === "users"}' href='users'>users</a></div>
-  <div class="right"><a class:selected='{segment === "login"}' href='login'>register</a></div>
-  {/if}
-	{:else}
-	<div class="right"><a class:selected='{segment === "login"}' href='login'>login</a></div>
+    <div class="right"><a class:selected='{segment === "profile"}' href='profile'>profile</a></div>
+      {#if $user && $user.admin == true}
+      <div class="right"><a class:selected='{segment === "users"}' href='users'>users</a></div>
+      <div class="right"><a class:selected='{segment === "login"}' href='login'>register</a></div>
+      {/if}
 	{/if}
   <NotificationDisplay />
 </div>
@@ -65,6 +73,7 @@
     font-size: 2em;
     font-weight: 300;
     text-align: top;
+    width: 100%;
   }
 	/* clearfix */
 	.nav::after {
@@ -104,6 +113,18 @@
 		display: block;
 		cursor: pointer;
 	}
+  .branding {
+    display: inline-block;
+  }
+  .log-in-out {
+    position: relative;
+    float: right;
+    font-size: 16px;
+    font-weight: 300;
+    margin-top: 5px;
+    margin-right: 15px;
+    text-align: top;
+  }
 	a {
 		text-decoration: none;
 		padding: 1em 0.5em;
