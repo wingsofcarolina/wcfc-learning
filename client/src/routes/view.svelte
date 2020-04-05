@@ -5,8 +5,10 @@
   import { user, server, select } from '../store.js'
   import anchorme from 'anchorme'
   import Separator from '../components/Separator.svelte'
+  import { getSanitizingConverter } from 'pagedown';
 
   let data;
+  var converter = getSanitizingConverter();
 
   // When this page is mounted set the global server
 	// value, get a event, and then also get the
@@ -92,11 +94,16 @@
       return null;
     }
   }
+
+  function convert(rawText) {
+    let rawMarkup = converter.makeHtml(rawText);
+    return rawMarkup.replace(/^(?:<p>)?(.*?)(?:<\/p>)?$/, "$1")
+  }
 </script>
 
 <div class=presentation>
   {#if data}
-    <h1>{data.title}</h1>
+    <h1>{@html convert(data.title)}</h1>
     <div class="presented">Presented on
         <span id="date">{toDate(data.eventDate)}</span> at
         <span id="date">{toTime(data.eventDate)}</span>
@@ -104,7 +111,9 @@
     </div>
     <div class="description_box">
       <b>Description :</b><br>
-      <div class="description">{@html anchorme(data.description)}</div>
+      <div class="description">
+        {@html anchorme(converter.makeHtml(data.description))}
+      </div>
     </div>
 
     <div class="join_box">

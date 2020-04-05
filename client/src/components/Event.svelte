@@ -2,6 +2,9 @@
   import { onMount } from 'svelte';
   import { goto } from '@sapper/app';
   import { user, server, select } from '../store.js'
+  import { getSanitizingConverter } from 'pagedown';
+
+  var converter = getSanitizingConverter();
 
   export let event;
   export let header = false;
@@ -41,6 +44,11 @@
 			return null;
 		}
 	}
+
+  function convert(rawText) {
+    let rawMarkup = converter.makeHtml(rawText);
+    return rawMarkup.replace(/^(?:<p>)?(.*?)(?:<\/p>)?$/, "$1")
+  }
 </script>
 
 {#if header}
@@ -56,7 +64,9 @@
     <div class="bag-id clickable" on:click={view.bind()}>{event.eventId}</div>
     <div class=bag-date>{toDateTime(event.eventDate)}</div>
     <div class=bag-presenter>{event.presenter.name}</div>
-    <div class=bag-title>{event.title}</div>
+    <div class=bag-title>
+      {@html convert(event.title)}
+    </div>
   </div>
 {/if}
 
@@ -106,5 +116,6 @@
   padding-top: 5px;
   box-sizing: border-box;
   background-clip:content-box;
+  text-align: top;
 }
 </style>

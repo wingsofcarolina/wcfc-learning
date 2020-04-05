@@ -3,8 +3,10 @@
   import { goto } from '@sapper/app';
   import { user, server, select, ideaId } from '../store.js'
   import { createEventDispatcher } from 'svelte';
+  import { getSanitizingConverter } from 'pagedown';
 
 	const dispatch = createEventDispatcher();
+  var converter = getSanitizingConverter();
 
   export let idea;
   export let header = false;
@@ -26,6 +28,11 @@
         id: idea.ideaId
       });
     }
+  }
+
+  function convert(rawText) {
+    let rawMarkup = converter.makeHtml(rawText);
+    return rawMarkup.replace(/^(?:<p>)?(.*?)(?:<\/p>)?$/, "$1")
   }
 </script>
 
@@ -53,7 +60,9 @@
       {/if}
     </div>
     <div class=bag-author>{idea.author.name}</div>
-    <div class=bag-desc>{idea.description}</div>
+    <div class=bag-desc>
+      {@html convert(idea.description)}
+    </div>
   </div>
 {/if}
 
