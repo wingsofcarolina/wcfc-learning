@@ -5,6 +5,7 @@ import java.net.URI;
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
 import java.text.SimpleDateFormat;
+import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 import java.util.UUID;
@@ -71,6 +72,20 @@ public class UserResource {
 		        //.withDebugLogging(true)
 				.async()
 		        .buildMailer();
+	}
+	
+	@GET
+	@Path("all")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response getAllUsers(@CookieParam("wcfc.learning.token") Cookie cookie)  {
+		User user = AuthUtils.getUserFromCookie(cookie);
+		if (user.isAdmin()) {
+			List<User> users = User.getAllUsers();
+			
+			return Response.ok().entity(users).build();
+		} else {
+			return Response.status(403).build();
+		}
 	}
 	
 	@POST
@@ -187,6 +202,62 @@ public class UserResource {
 			return Response.status(500).entity("That user existed already!").build();
 		}
 
+	}
+
+	@POST
+	@Path("reset")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response reset(@CookieParam("wcfc.learning.token") Cookie cookie,
+			Map<String, String> request) throws Exception {
+
+		User requester = AuthUtils.getUserFromCookie(cookie);
+		if (requester.isAdmin()) {
+			String userId = request.get("userId");
+	
+			if (userId.isEmpty()) {
+				return new Response404().build();
+			}
+	
+			User user = User.getByUserId(userId);
+			
+			if (user != null) {
+				Email email = EmailBuilder.startingBlank()
+				        .to(user.getName(), user.getEmail())
+				        .from("Dwight Frye", "dfrye@planez.co")
+				        .withReplyTo("Dwight Frye", "dfrye@planez.co")
+				        .withSubject("WCFC Learning Cener Password Reset")
+				        .withHTMLText("<b>Your password for the WCFC Learning Center has been reset!</b><p>\n" +
+	        			  "This action was supposedly performed at your request by one of the system administrators. If you</br>\n" +
+	        			  "did <i>NOT</i> request a reset, please contact <a href=mailto:dfrye@planez.co>Dwight Frye</a> and</br>\n" +
+	        			  "inform him of the incident.<p>\n" +
+	        			  "<p></p>" +
+	        			  "Your temporary password is 'wcfc123'. Please log in immediately and change it to a password of your</br>\n" +
+	        			  "own choosing. At a later date a mechanism that involves less interaction on my part will be built,</br>\n" +
+	        			  "but for now this was the fastest route to a usable solution."
+	        			  )
+				        .withPlainText("Please view this email in a modern email client!")
+				        .withHeader("X-Priority", 5)
+				        .buildEmail();
+		
+				mailer.sendMail(email);
+				
+				// Now, actually update the password
+				String hashedPw = HashUtils.generateStrongPasswordHash("wcfc123");
+				user.setPassword(hashedPw);
+				user.save();
+
+				LOG.info("Reset password for user : {} ({})", user.getName(), user.getEmail());
+				Slack.instance().sendMessage("Reset password for user : " + user.getName() + " (" + user.getEmail() + ")");
+		
+				return Response.ok().build();
+			} else {
+				// That user wasn't found, sorry
+				return Response.status(404).build();
+			}
+		} else {
+			// You aren't admin, so you can't do this
+			return Response.status(403).build();
+		}
 	}
 
 	@POST

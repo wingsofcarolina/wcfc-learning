@@ -40,6 +40,7 @@
 	<div class="right nav_button" on:click={logout.bind()}>{username()}</div>
   <div class="right"><a class:selected='{segment === "profile"}' href='profile'>profile</a></div>
   {#if $user && $user.admin == true}
+  <div class="right"><a class:selected='{segment === "users"}' href='users'>users</a></div>
   <div class="right"><a class:selected='{segment === "login"}' href='login'>register</a></div>
   {/if}
 	{:else}

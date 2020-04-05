@@ -114,6 +114,7 @@
 		var el = document.getElementById("dialog");
 		if (el) el.style.visibility = "hidden";
 	}
+  // Dialog support (end)
 
 	function handleIdeaEvent(event) {
     let action = event.detail.action;
@@ -125,7 +126,6 @@
       voteForIdea();
     }
 	}
-  // Dialog support (end)
 </script>
 
 <svelte:head>
