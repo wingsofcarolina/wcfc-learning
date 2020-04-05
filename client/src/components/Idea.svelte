@@ -69,7 +69,7 @@
 .thumb-count {
   position: absolute;
   color: red;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, 0%);
 }
 
 .clickable {
