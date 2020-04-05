@@ -11,6 +11,7 @@ import org.wcfc.learning.domain.persistence.Persistence;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
@@ -53,6 +54,11 @@ public class User {
 		this.admin = admin;
 	}
 
+	@JsonProperty
+	public boolean isValidated() {
+		return (validation == null);
+	}
+	
 	public static User anonymous() {
 		User user = new User("anonymous@nowhere.org");
 		user.setName("Anonymous");

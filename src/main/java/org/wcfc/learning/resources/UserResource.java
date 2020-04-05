@@ -173,37 +173,60 @@ public class UserResource {
 		User user = createUser(name, address, password);
 		if (user != null) {
 			LOG.info("New user : {} ({})", user.getName(), user.getEmail());
-			Slack.instance().sendMessage("New user   : " + user.getName() + " (" + user.getEmail() + ")");
+			Slack.instance().sendMessage("New user needing approval : " + user.getName() + " (" + user.getEmail() + ")");
+			return Response.ok().build();
+		} else {
+			return Response.status(500).entity("That user existed already!").build();
+		}
+	}
+
+	@POST
+	@Path("approve")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response approve(@CookieParam("wcfc.learning.token") Cookie cookie,
+			Map<String, String> request) throws Exception {
+
+		User requester = AuthUtils.getUserFromCookie(cookie);
+		if (requester.isAdmin()) {
+			String userId = request.get("userId");
+			if (userId.isEmpty()) {
+				return new Response404().build();
+			}
+
+			User user = User.getByUserId(userId);
+			
 			if (user != null) {
 				Email email = EmailBuilder.startingBlank()
-				        .to(name, address)
+				        .to(user.getName(), user.getEmail())
 				        .from("Dwight Frye", "dfrye@planez.co")
 				        .withReplyTo("Dwight Frye", "dfrye@planez.co")
-				        .withSubject("WCFC Learning System Registration")
-				        .withHTMLText("<b>You have been registered for the WCFC Learning service!</b><p>\n" +
-	        			  "If you actually intended to register, click <a href=" + server + "/api/user/validate/" + user.getValidation() +
-	        			  ">HERE</a> to validate your registration.<p>\n" +
-	        			  "<em>This link is good for only 30 minutes, after which you'll need to re-register and get another validation email!</em><p>\n" +
-	        			  "Once you have been validated you will be directed to the WCFC Learning System home page. Generally once logged in you should</br>\n" +
-	        			  "not need to log in again. However, note your username/password for future reference in case a restart of the system causes</br>\n" +
-	        			  "the need for a subsequent login. In the event you have difficulties, contact <a href=mailto:dfrye@planez.co>Dwight Frye</a> for assistance.<p>\n" +
-	        			  "If you did NOT attempt to register, or have changed your mind, simply ignore this email and the registration attempt will expire.<p>\n" +
-	        			  "<b>Thanks for trying this FREE service!</b><p>\n"
-	        			  )
+				        .withSubject("WCFC Learning System Approval")
+				        .withHTMLText("<b>You have been approved for access to the WCFC Learning service!</b><p>\n" +
+		    			  "If you actually intended to register, click <a href=" + server + "/api/user/validate/" + user.getValidation() +
+		    			  ">HERE</a> to validate your registration.<p>\n" +
+		    			  "<em>This link is good for only 1 day, after which you'll need to re-register and get another approval email!</em><p>\n" +
+		    			  "Once you have validated yourself, you will be directed to the WCFC Learning System home page. Generally once logged in you should</br>\n" +
+		    			  "not need to log in again. However, note your username/password for future reference in case a restart of the system causes</br>\n" +
+		    			  "the need for a subsequent login. In the event you have difficulties, contact <a href=mailto:dfrye@planez.co>Dwight Frye</a> for assistance.<p>\n" +
+		    			  "If you did NOT attempt to register, or have changed your mind, simply ignore this email and the registration attempt will expire.<p>\n" +
+		    			  "<b>Thanks for trying this FREE service!</b><p>\n"
+		    			  )
 				        .withPlainText("Please view this email in a modern email client!")
 				        .withHeader("X-Priority", 5)
 				        .buildEmail();
 		
 				mailer.sendMail(email);
+				
+				return Response.ok().build();
+			} else {
+				return Response.status(404).build();
 			}
-	
-			return Response.ok().build();
 		} else {
-			return Response.status(500).entity("That user existed already!").build();
+			// You aren't admin, so you can't do this
+			return Response.status(403).build();
 		}
-
 	}
-
+	
 	@POST
 	@Path("reset")
 	@Produces(MediaType.APPLICATION_JSON)

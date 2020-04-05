@@ -77,7 +77,7 @@
 }
 .thumb-count {
   position: absolute;
-  color: red;
+  color: #c21929;
   transform: translate(-50%, 0%);
 }
 

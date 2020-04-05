@@ -52,11 +52,34 @@
     }
   }
 
+  const approveRegistration = async () => {
+    var json = JSON.stringify({
+      userId: targetId
+    });
+    const response = await fetch( $server + '/api/user/approve', {
+      method: "post",
+      withCredentials: true,
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      },
+      //make sure to serialize your JSON body
+      body: json
+    });
+    if ( ! response.ok) {
+      notifier.warning('Registration approval for user failed.');
+    } else {
+      notifier.success('Registration approval for user succeeded.');
+    }
+  }
+
   function handleIdeaEvent(event) {
     let action = event.detail.action;
     targetId = event.detail.id;
     if (action == 'resetPassword') {
       resetPassword();
+    } else if (action == 'approval') {
+      approveRegistration();
     }
 	}
 </script>

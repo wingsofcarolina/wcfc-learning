@@ -29,7 +29,7 @@ public class CleanupJob extends Job {
 	    LocalDateTime now = LocalDateTime.now();
 	    for (User user : candidates) {
 	    	LocalDateTime created = convertToLocalDateTimeViaMilisecond(user.getCreated());
-	    	if (created.plusMinutes(60).isBefore(now)) {
+	    	if (created.plusDays(1).isBefore(now)) {
 	    		if (user.getValidation() != null && !user.getValidation().isEmpty()) {
 		    		// The user didn't validate in time, so kill him.
 		    		// He'll have to re-register.

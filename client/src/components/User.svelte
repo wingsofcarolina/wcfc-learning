@@ -12,9 +12,16 @@
   onMount(function() {
   });
 
-  function doClick(message) {
+  function doResetPassword(message) {
     dispatch('message', {
       action: 'resetPassword',
+      id: entity.userId
+    });
+  }
+
+  function doApprove(message) {
+    dispatch('message', {
+      action: 'approval',
       id: entity.userId
     });
   }
@@ -40,9 +47,13 @@
   <hr>
 {:else}
   <div class=bag-fields>
-    <div class="bag-email clickable" on:click={doClick.bind()}>{entity.email}</div>
+    <div class="bag-email clickable" on:click={doResetPassword.bind()}>{entity.email}</div>
     <div class=bag-name>{entity.name}</div>
-    <div class=bag-created>{toDate(entity.created)}</div>
+    {#if entity.validated}
+      <div class=bag-created>{toDate(entity.created)}</div>
+    {:else}
+      <div class="bag-created clickable approve" on:click={doApprove.bind()}>{toDate(entity.created)}</div>
+    {/if}
     <div class=bag-admin>{entity.admin}</div>
   </div>
 {/if}
@@ -93,5 +104,9 @@
   padding-top: 5px;
   box-sizing: border-box;
   background-clip:content-box;
+}
+
+.approve {
+  color: #c21929;
 }
 </style>
