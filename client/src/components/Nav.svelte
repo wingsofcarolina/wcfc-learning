@@ -36,7 +36,7 @@
   {#if $user && $user.anonymous != true}
     <div class="log-in-out nav_button" on:click={logout.bind()}>{username()}</div>
   {:else}
-    <div class="log-in-out nav_button" on:click={login.bind()}>login</div>
+    <div class="log-in-out nav_button" on:click={login.bind()}>login/register</div>
   {/if}
 </div>
 <div class="nav">

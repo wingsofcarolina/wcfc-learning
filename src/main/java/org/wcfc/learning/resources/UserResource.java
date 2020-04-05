@@ -36,6 +36,7 @@ import org.wcfc.learning.LearningConfiguration;
 import org.wcfc.learning.authentication.AuthUtils;
 import org.wcfc.learning.authentication.AuthenticationException;
 import org.wcfc.learning.authentication.HashUtils;
+import org.wcfc.learning.domain.ResetRequest;
 import org.wcfc.learning.domain.User;
 import org.wcfc.learning.responses.Response404;
 import org.wcfc.learning.responses.Response500;
@@ -223,35 +224,64 @@ public class UserResource {
 	}
 	
 	@POST
-	@Path("reset")
+	@Path("resetrequest")
 	@Produces(MediaType.APPLICATION_JSON)
-	public Response reset(@CookieParam("wcfc.learning.token") Cookie cookie,
-			Map<String, String> request) throws Exception {
+	public Response resetRequest(Map<String, String> request) throws Exception {
 
-		User requester = AuthUtils.getUserFromCookie(cookie);
-		if (requester.isAdmin()) {
-			String userId = request.get("userId");
-	
-			if (userId.isEmpty()) {
-				return new Response404().build();
-			}
-	
-			User user = User.getByUserId(userId);
+		String address = request.get("address");
+		User user = User.getByEmail(address);
+		if (user != null) {
+			// Create and save the request
+			ResetRequest reset = new ResetRequest(user);
+			reset.save();
 			
+			// Craft email to the user
+			Email email = EmailBuilder.startingBlank()
+			        .to(user.getName(), user.getEmail())
+			        .from("Dwight Frye", "dfrye@planez.co")
+			        .withReplyTo("Dwight Frye", "dfrye@planez.co")
+			        .withSubject("WCFC Learning Center Password Reset")
+			        .withHTMLText("<b>You have requested a password reset for the WCFC Learning Center!</b><p>\n" +
+        			  "This action was supposedly performed at your request." +
+        			  "<p></p>" +
+        			  "If you did request a reset, click <a href=" + config.getServer() + "/api/user/reset/" + reset.getRequestId() +
+	    			  ">HERE</a> to reset your password to the system default.<p>\n" +
+        			  "If you did <i>NOT</i> request a reset, please contact <a href=mailto:dfrye@planez.co>Dwight Frye</a> and inform him of the incident!\n"
+        			  )
+			        .withPlainText("Please view this email in a modern email client!")
+			        .withHeader("X-Priority", 5)
+			        .buildEmail();
+	
+			mailer.sendMail(email);
+		} else {
+			Response.status(404).build();
+		}
+		
+		return Response.ok().build();
+	}
+	
+	@GET
+	@Path("reset/{requestId}")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response reset(@PathParam("requestId") String requestId) throws Exception {
+
+		ResetRequest resetRequest = ResetRequest.getByRequestId(requestId);
+		
+		if (resetRequest != null) {
+			// Create a reset request
+			User user = User.getByUserId(resetRequest.getUserId());
 			if (user != null) {
 				Email email = EmailBuilder.startingBlank()
 				        .to(user.getName(), user.getEmail())
 				        .from("Dwight Frye", "dfrye@planez.co")
 				        .withReplyTo("Dwight Frye", "dfrye@planez.co")
-				        .withSubject("WCFC Learning Cener Password Reset")
+				        .withSubject("WCFC Learning Center Password Reset")
 				        .withHTMLText("<b>Your password for the WCFC Learning Center has been reset!</b><p>\n" +
-	        			  "This action was supposedly performed at your request by one of the system administrators. If you</br>\n" +
-	        			  "did <i>NOT</i> request a reset, please contact <a href=mailto:dfrye@planez.co>Dwight Frye</a> and</br>\n" +
-	        			  "inform him of the incident.<p>\n" +
+	        			  "This action was supposedly performed at your request. If you did <i>NOT</i> request</br>\n" + 
+	        			  "a reset, please contact <a href=mailto:dfrye@planez.co>Dwight Frye</a> and inform him of the incident.<p>\n" +
 	        			  "<p></p>" +
-	        			  "Your temporary password is 'wcfc123'. Please log in immediately and change it to a password of your</br>\n" +
-	        			  "own choosing. At a later date a mechanism that involves less interaction on my part will be built,</br>\n" +
-	        			  "but for now this was the fastest route to a usable solution."
+	        			  "Your temporary password is 'wcfc123'. Please log in immediately and change it to a</br>\n" +
+	        			  "password of your own choosing."
 	        			  )
 				        .withPlainText("Please view this email in a modern email client!")
 				        .withHeader("X-Priority", 5)
@@ -263,18 +293,18 @@ public class UserResource {
 				String hashedPw = HashUtils.generateStrongPasswordHash("wcfc123");
 				user.setPassword(hashedPw);
 				user.save();
-
-				LOG.info("Reset password for user : {} ({})", user.getName(), user.getEmail());
-				Slack.instance().sendMessage("Reset password for user : " + user.getName() + " (" + user.getEmail() + ")");
+	
+				LOG.info("Password reset for user : {} ({})", user.getName(), user.getEmail());
+				Slack.instance().sendMessage("Password reset for user : " + user.getName() + " (" + user.getEmail() + ")");
 		
-				return Response.ok().build();
+				// Send user home, with no login cookie
+				return Response.seeOther(new URI("/")).cookie(AuthUtils.instance().removeCookie()).build();
 			} else {
 				// That user wasn't found, sorry
 				return Response.status(404).build();
 			}
 		} else {
-			// You aren't admin, so you can't do this
-			return Response.status(403).build();
+			return Response.status(404).build();
 		}
 	}
 

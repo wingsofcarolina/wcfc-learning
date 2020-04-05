@@ -5,7 +5,6 @@ import java.util.List;
 
 import org.bson.types.ObjectId;
 import org.mongodb.morphia.annotations.Id;
-import org.mongodb.morphia.annotations.PostLoad;
 import org.mongodb.morphia.annotations.Reference;
 import org.wcfc.learning.domain.dao.IdeaDAO;
 import org.wcfc.learning.domain.persistence.Persistence;
@@ -38,14 +37,6 @@ public class Idea {
 		this.description = description;
 		this.upvotes = 0;
 		this.ideaId = Persistence.instance().getID(ID_KEY, 1000);
-	}
-
-	public ObjectId getId() {
-		return id;
-	}
-
-	public void setId(ObjectId id) {
-		this.id = id;
 	}
 
 	public Long getIdeaId() {

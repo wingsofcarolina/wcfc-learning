@@ -6,7 +6,8 @@
   import Separator from '../components/Separator.svelte'
 
   let elm;
-  let show = false;
+  let showReset = false;
+  let showRegistered = false;
   let email = "";
   let password = "";
   let name = "";
@@ -30,7 +31,7 @@
   	  body: json
   	});
     if ( ! response.ok) {
-      notifier.warning('User not found.');
+      notifier.danger('Problem encountered during login.');
     } else {
       const u = await response.json();
       user.set(u);
@@ -58,10 +59,43 @@
     	  //make sure to serialize your JSON body
     	  body: json
     	});
-      show = true;
+      if ( ! response.ok) {
+        notifier.danger('Problem encountered during registration.');
+      } else {
+        showRegistered = true;
+      }
     }
   }
 
+  const passwordReset = async () => {
+    if ( ! validateEmail(email)) {
+      notifier.danger('Not a valid email address!');
+    } else {
+    	var json = JSON.stringify({
+    		address: email
+    	});
+    	const response = await fetch( $server + '/api/user/resetrequest', {
+    	  method: "post",
+        withCredentials: true,
+    	  headers: {
+    	    'Accept': 'application/json',
+    	    'Content-Type': 'application/json'
+    	  },
+    	  //make sure to serialize your JSON body
+    	  body: json
+    	});
+      if ( ! response.ok) {
+        notifier.warning('Problem encountered during registration.');
+      } else {
+        showReset = true;
+      }
+    }
+  }
+
+  function validateEmail(email) {
+      var re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+      return re.test(String(email).toLowerCase());
+  }
 </script>
 
 <svelte:head>
@@ -70,12 +104,10 @@
 
 <h1>Login / Register</h1>
 
-{#if show != true}
-  <p> If you wish to add events and/or ideas to the system, please log in. If you
-  are not registered with the system, and therefore don't have a login, you can
-  register below. You do NOT require a login to view Events and their details. In
-  general, only <i>WCFC instructors</i> have any need to be registered with the
-  Learning Center, though there may be exceptions. </p>
+{#if !showReset && !showRegistered}
+  <p> You do NOT require a login to view Events and their details. In general,
+  only <i>WCFC instructors</i> have any need to be registered with the Learning
+  Center, though there may be exceptions. </p>
 
   <h2>Login</h2>
   <Textfield label="Email" width=100px bind:value={email} focused/>
@@ -83,11 +115,12 @@
   <div class=buttons>
     <button type="button" on:click={login.bind()}>Submit</button>
   </div>
+  <div class=reset on:click={passwordReset.bind()}>
+    Forgot my password! Dang!
+  </div>
   <Separator/>
 
   <h2>Register</h2>
-  <p> Only registered and logged in users may add events or ideas to the system. If
-  you wish to have those privileges please register.</p>
 
   <Textfield label="Full Name" width=100px bind:value={name}/>
   <p></p>
@@ -99,17 +132,29 @@
     <button type="button" on:click={register.bind()}>Register</button>
   </div>
 {:else}
-  <div class=notification>
-  <p> Your registration has been submitted for approval by the site administrators.
-  You should receive an email at the address you supplied during registration once
-  you are approved. </p>
-  <p> There will be a validation link in that email. Click on that validation
-  link and you will be automatically verified, logged in, and directed to the
-  question/answer page. </p>
-  <p> You can close this browser tab now, as a new one will be opened upon validation
-  of your registration. <p>
-  Welcome! <p>
-  </div>
+  {#if showRegistered == true}
+    <div class=notification>
+      <p> Your registration has been submitted for approval by the site administrators.
+      You should receive an email at the address you supplied during registration once
+      you are approved. </p>
+      <p> There will be a validation link in that email. Click on that validation
+      link and you will be automatically verified, logged in, and directed to the
+      question/answer page. </p>
+      <p> You can close this browser tab now, as a new one will be opened upon validation
+      of your registration. <p>
+      Welcome! <p>
+    </div>
+  {:else}
+    <div class=notification>
+      <p> Your password reset has been submitted. You should receive an email at
+      the address you supplied. </p>
+      <p> There will be a verification link in that email. Click on that verification
+      link and your password will be reset to the system default. </p>
+      <p> You can close this browser tab now, as a new one will be opened upon
+      verification of your reset request. <p>
+      Welcome! <p>
+    </div>
+  {/if}
 {/if}
 
 <style>
@@ -119,5 +164,12 @@
 .buttons {
   margin-top: 20px;
   margin-left: 100px;
+}
+.reset {
+  color: #c21929;
+  font-style: italic;
+  margin-top: 20px;
+  margin-left: 100px;
+  cursor: pointer;
 }
 </style>
