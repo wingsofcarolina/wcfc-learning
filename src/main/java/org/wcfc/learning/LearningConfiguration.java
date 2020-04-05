@@ -49,4 +49,12 @@ public class LearningConfiguration extends Configuration {
 
 	  return sundialConfiguration;
 	}
+
+	public String getServer() {
+		if (getMode().equals("DEV")) {
+			return "http://localhost:9322";
+		} else {
+			return "https://learning.wingsofcarolina.org";
+		}
+	}
 }

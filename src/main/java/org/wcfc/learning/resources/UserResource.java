@@ -51,7 +51,6 @@ public class UserResource {
 	private LearningConfiguration config;
 	private SimpleDateFormat dateFormatGmt;
 	private Mailer mailer;
-	private String server = "https://learning.wingsofcarolina.org";
 
 	public UserResource(LearningConfiguration config) throws IOException {
 		this.config = config;
@@ -60,10 +59,6 @@ public class UserResource {
 		dateFormatGmt = new SimpleDateFormat("yyyy-MMM-dd HH:mm:ss");
 		dateFormatGmt.setTimeZone(TimeZone.getTimeZone("GMT"));
 		
-		if (config.getMode().equals("DEV")) {
-			server  = "http://localhost:9322";
-		}
-
 		mailer = MailerBuilder.withSMTPServerHost("smtp.gmail.com")
 				.withSMTPServerPort(587)
 				.withSMTPServerUsername("dwight@openweave.org")
@@ -132,7 +127,7 @@ public class UserResource {
 			
 			LOG.info("Validated : {}", user);
 			Slack.instance().sendMessage("Validated  : " + user.getName() + " (" + user.getEmail() + ")");
-			URI uri = UriBuilder.fromUri(server).build();
+			URI uri = UriBuilder.fromUri(config.getServer()).build();
 			return Response.seeOther(uri).cookie(AuthUtils.instance().generateCookie(user)).build();
 		} else {
 			return Response.ok().entity("You ain't registered. Sorry, dude.").build();
@@ -202,7 +197,7 @@ public class UserResource {
 				        .withReplyTo("Dwight Frye", "dfrye@planez.co")
 				        .withSubject("WCFC Learning System Approval")
 				        .withHTMLText("<b>You have been approved for access to the WCFC Learning service!</b><p>\n" +
-		    			  "If you actually intended to register, click <a href=" + server + "/api/user/validate/" + user.getValidation() +
+		    			  "If you actually intended to register, click <a href=" + config.getServer() + "/api/user/validate/" + user.getValidation() +
 		    			  ">HERE</a> to validate your registration.<p>\n" +
 		    			  "<em>This link is good for only 1 day, after which you'll need to re-register and get another approval email!</em><p>\n" +
 		    			  "Once you have validated yourself, you will be directed to the WCFC Learning System home page. Generally once logged in you should</br>\n" +

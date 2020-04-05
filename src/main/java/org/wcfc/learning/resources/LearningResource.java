@@ -31,6 +31,11 @@ import javax.ws.rs.core.Response;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.text.StringEscapeUtils;
+import org.simplejavamail.api.email.Email;
+import org.simplejavamail.api.mailer.Mailer;
+import org.simplejavamail.api.mailer.config.TransportStrategy;
+import org.simplejavamail.email.EmailBuilder;
+import org.simplejavamail.mailer.MailerBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,6 +44,8 @@ import org.wcfc.learning.authentication.AuthUtils;
 import org.wcfc.learning.authentication.AuthenticationException;
 import org.wcfc.learning.domain.Event;
 import org.wcfc.learning.domain.User;
+import org.wcfc.learning.responses.Response404;
+
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 
@@ -52,6 +59,7 @@ public class LearningResource {
 	private static LearningConfiguration config;
 	private SimpleDateFormat dateFormatGmt;
 	private DateTimeFormatter formatter;
+	private Mailer mailer;
 
 	@SuppressWarnings("static-access")
 	public LearningResource(LearningConfiguration config) throws IOException {
@@ -61,6 +69,15 @@ public class LearningResource {
 		dateFormatGmt = new SimpleDateFormat("yyyy-MMM-dd HH:mm:ss");
 		dateFormatGmt.setTimeZone(TimeZone.getTimeZone("GMT"));
 		formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+		
+		mailer = MailerBuilder.withSMTPServerHost("smtp.gmail.com")
+				.withSMTPServerPort(587)
+				.withSMTPServerUsername("dwight@openweave.org")
+				.withSMTPServerPassword("qzmuldbftdgxkvbb")
+				.withTransportStrategy(TransportStrategy.SMTP_TLS)
+		        //.withDebugLogging(true)
+				.async()
+		        .buildMailer();
 	}
 	
 	@GET
@@ -203,6 +220,47 @@ public class LearningResource {
 		}
 	}
 	
+	@POST
+	@Path("broadcast")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response broadcast(@CookieParam("wcfc.learning.token") Cookie cookie,
+			Map<String, String> request) throws Exception {
+
+		User requester = AuthUtils.getUserFromCookie(cookie);
+		if (requester != null && requester.isAdmin()) {
+			String subject = request.get("subject");
+			String message = request.get("message");
+			if (subject.isEmpty() || message.isEmpty()) {
+				return new Response404().build();
+			}
+			
+			List<User> users = User.getAllUsers();
+			for (User user : users) {
+				if (user.isValidated()) {
+					sendMail(requester, user, subject, message);
+				}
+			}
+		} else {
+			Response.status(403).build();
+		}
+		return Response.ok().build();
+	}
+	
+	private void sendMail(User sender, User target, String subject, String message) {
+		String text = "Broadcast message from the WCFC Learning Center\n" +
+					  "-----------------------------------------------\n\n" + message;
+		Email email = EmailBuilder.startingBlank()
+		        .to(target.getName(), target.getEmail())
+		        .from(sender.getName(), sender.getEmail())
+		        .withReplyTo(sender.getName(), sender.getEmail())
+		        .withSubject(subject)
+		        .withPlainText(text)
+		        .withHeader("X-Priority", 5)
+		        .buildEmail();
+
+		mailer.sendMail(email);
+	}
+
 	private boolean compareCase(String target, String search, boolean caseSensitive) {
 		if (!caseSensitive) {
 			if (StringUtils.containsIgnoreCase(target, search)) {
