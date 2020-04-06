@@ -212,7 +212,8 @@ public class UserResource {
 				        .buildEmail();
 		
 				mailer.sendMail(email);
-				
+				Slack.instance().sendMessage("Approval email sent for : " + user.getName() + " (" + user.getEmail() + ")");
+
 				return Response.ok().build();
 			} else {
 				return Response.status(404).build();
@@ -253,6 +254,7 @@ public class UserResource {
 			        .buildEmail();
 	
 			mailer.sendMail(email);
+			Slack.instance().sendMessage("Password reset email sent for : " + user.getName() + " (" + user.getEmail() + ")");
 		} else {
 			Response.status(404).build();
 		}
@@ -295,7 +297,7 @@ public class UserResource {
 				user.save();
 	
 				LOG.info("Password reset for user : {} ({})", user.getName(), user.getEmail());
-				Slack.instance().sendMessage("Password reset for user : " + user.getName() + " (" + user.getEmail() + ")");
+				Slack.instance().sendMessage("Password reset for : " + user.getName() + " (" + user.getEmail() + ")");
 		
 				// Send user home, with no login cookie
 				return Response.seeOther(new URI("/")).cookie(AuthUtils.instance().removeCookie()).build();
