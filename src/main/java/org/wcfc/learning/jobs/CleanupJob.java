@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import org.wcfc.learning.domain.User;
+import org.wcfc.learning.resources.Slack;
 
 @CronTrigger(cron = "0 0/15 * * * ?")
 public class CleanupJob extends Job {
@@ -31,9 +32,8 @@ public class CleanupJob extends Job {
 	    	LocalDateTime created = convertToLocalDateTimeViaMilisecond(user.getCreated());
 	    	if (created.plusDays(1).isBefore(now)) {
 	    		if (user.getValidation() != null && !user.getValidation().isEmpty()) {
-		    		// The user didn't validate in time, so kill him.
-		    		// He'll have to re-register.
-		    		LOG.info("Removing unvalidated user : {} ({})", user.getName(), user.getEmail());
+		    		// The user didn't validate in time, so kill him. That person will have to re-register.
+		    		Slack.instance().sendMessage("Removing unvalidated user : " + user.getName() + " (" + user.getEmail() + ")");
 		    		user.delete();
 	    		}
 	    	}
