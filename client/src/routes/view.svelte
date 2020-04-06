@@ -148,7 +148,7 @@
       {/if}
     </div>
 
-    {#if $user && ($user.userId == data.presenter.userId)}
+    {#if $user && ($user.admin == true || $user.userId == data.presenter.userId)}
       <div class=buttons>
         {#if data}
         <button type="button" on:click={editEvent.bind()}>Edit</button>

@@ -135,28 +135,31 @@ public class EventResource {
 			@PathParam("id") Long id,
 			Map<String, String> request) throws AuthenticationException {
 		Jws<Claims> claims = AuthUtils.instance().validateCookie(cookie);
-		@SuppressWarnings("unused")
-		User user = User.getWithClaims(claims);
-		
-		String title = StringEscapeUtils.escapeHtml4(request.get("title"));
-		String description = StringEscapeUtils.escapeHtml4(request.get("description")); 
-		String eventDate = request.get("eventDate");
-		String eventTime = request.get("eventTime"); 
-		Float duration = Float.parseFloat(request.get("duration"));
-		String join = request.get("join");
-		String payment = request.get("payment");
-		LocalDateTime dateTime = LocalDateTime.parse(eventDate + " " + eventTime, formatter);
 
+		User user = User.getWithClaims(claims);
 		Event event = Event.getByEventId(id);
-		event.setTitle(title);
-		event.setDescription(description);
-		event.setJoin(join);
-		event.setPayment(payment);
-		event.setEventDate(dateTime);
-		event.setDuration(duration);
-		event.save();
-		
-		Slack.instance().sendMessage("Event ID " + event.getEventId() + " updated by " + user.getEmail());
+		if (user.isAdmin() || user.equals(event.getPresenter())) {
+			String title = StringEscapeUtils.escapeHtml4(request.get("title"));
+			String description = StringEscapeUtils.escapeHtml4(request.get("description")); 
+			String eventDate = request.get("eventDate");
+			String eventTime = request.get("eventTime"); 
+			Float duration = Float.parseFloat(request.get("duration"));
+			String join = request.get("join");
+			String payment = request.get("payment");
+			LocalDateTime dateTime = LocalDateTime.parse(eventDate + " " + eventTime, formatter);
+	
+			event.setTitle(title);
+			event.setDescription(description);
+			event.setJoin(join);
+			event.setPayment(payment);
+			event.setEventDate(dateTime);
+			event.setDuration(duration);
+			event.save();
+			
+			Slack.instance().sendMessage("Event ID " + event.getEventId() + " updated by " + user.getEmail());
+		} else {
+			Slack.instance().sendMessage("Updating of event ID " + event.getEventId() + " by " + user.getEmail() + " DENIED, no permission!");
+		}
 
 		return Response.ok().entity(event).build();
 	}
