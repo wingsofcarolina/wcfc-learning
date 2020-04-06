@@ -63,7 +63,12 @@
     <div class=bag-desc>
       {@html convert(idea.description)}
       {#if idea.notes}
-      &nbsp;&nbsp;<div class="clickable stars" on:click={doClick.bind()}>**</div>
+        &nbsp;&nbsp;
+        {#if $user && $user.anonymous != true}
+          <div class="clickable stars" on:click={doClick.bind()}>**</div>
+        {:else}
+          **
+        {/if}
       {/if}
     </div>
   </div>
