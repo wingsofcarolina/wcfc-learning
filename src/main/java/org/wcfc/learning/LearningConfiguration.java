@@ -14,7 +14,6 @@ public class LearningConfiguration extends Configuration {
 	@JsonProperty String mode;
 	@JsonProperty String slackTarget;
 	@JsonProperty String assetsDirectory;
-	@JsonProperty String imageDirectory;
 
 	@Valid
 	@NotNull
@@ -38,10 +37,6 @@ public class LearningConfiguration extends Configuration {
 
 	public String getAssetsDirectory() {
 		return assetsDirectory;
-	}
-
-	public String getImageDirectory() {
-		return imageDirectory;
 	}
 
 	@JsonProperty("sundial")

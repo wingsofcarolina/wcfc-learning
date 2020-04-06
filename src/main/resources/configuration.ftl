@@ -11,9 +11,6 @@ mode: ${MODE!'PROD'}
 # Location of the image directory
 assetsDirectory: ${ASSETSDIR!'/'}
 
-# Location of the image directory
-imageDirectory: ${IMAGEDIR!'/images'}
-
 # Slack target channel (default is Planez #notify channel)
 slackTarget: ${SLACK!'REDACTED'}
 
