@@ -109,6 +109,18 @@
         <span id="date">{toTime(data.eventDate)}</span>
         by <span id="presenter">{data.presenter.name}</span>
     </div>
+
+    <div class="duration_box">
+      <div class="duration">
+        <b>Duration :</b> {data.duration}
+        {#if data.duration > 1.0}
+          hours
+        {:else}
+          hour
+        {/if}
+      </div>
+    </div>
+
     <div class="description_box">
       <b>Description :</b><br>
       <div class="description">
@@ -162,6 +174,9 @@
   margin-bottom: 10px;
 }
 .description_box {
+  margin: 10px;
+}
+.duration_box {
   margin: 10px;
 }
 .join_box {

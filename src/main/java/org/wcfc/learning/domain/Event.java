@@ -26,6 +26,7 @@ public class Event {
 	@JsonProperty private User presenter;
 	@JsonProperty private String title;
 	@JsonProperty private String description;
+	@JsonProperty private Float duration;
 	@JsonProperty private String join;
 	@JsonProperty private Date createdDate = new Date();
 	@JsonProperty private LocalDateTime eventDate;
@@ -36,12 +37,13 @@ public class Event {
 	public Event() {
 	}
 
-	public Event(User presenter, String title, String description, LocalDateTime eventDate, String join, String payment) {
+	public Event(User presenter, String title, String description, LocalDateTime eventDate, Float duration, String join, String payment) {
 		super();
 		this.presenter = presenter;
 		this.title = title;
 		this.description = description;
 		this.eventDate = eventDate;
+		this.duration = duration;
 		this.join = join;
 		this.payment = payment;
 		this.eventId = Persistence.instance().getID(ID_KEY, 1000);
@@ -77,6 +79,19 @@ public class Event {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public Float getDuration() {
+		// TODO : MIGRATE : This is temporary until all events have duration set
+		if (duration == null) {
+			duration = 1.0f;
+			save();
+		}
+		return duration;
+	}
+
+	public void setDuration(Float duration) {
+		this.duration = duration;
 	}
 
 	public String getJoin() {

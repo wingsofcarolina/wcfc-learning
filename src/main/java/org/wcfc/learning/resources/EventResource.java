@@ -114,12 +114,13 @@ public class EventResource {
 		String description = StringEscapeUtils.escapeHtml4(request.get("description")); 
 		String eventDate = request.get("eventDate");
 		String eventTime = request.get("eventTime"); 
+		Float duration = Float.parseFloat(request.get("duration"));
 		String join = request.get("join");
 		String payment = request.get("payment");
 
 		LocalDateTime dateTime = LocalDateTime.parse(eventDate + " " + eventTime, formatter);
 
-		Event event = new Event(user, title, description, dateTime, join, payment);
+		Event event = new Event(user, title, description, dateTime, duration, join, payment);
 		event.save();
 		
 		Slack.instance().sendMessage("Event ID " + event.getEventId() + " added by " + user.getEmail());
@@ -141,6 +142,7 @@ public class EventResource {
 		String description = StringEscapeUtils.escapeHtml4(request.get("description")); 
 		String eventDate = request.get("eventDate");
 		String eventTime = request.get("eventTime"); 
+		Float duration = Float.parseFloat(request.get("duration"));
 		String join = request.get("join");
 		String payment = request.get("payment");
 		LocalDateTime dateTime = LocalDateTime.parse(eventDate + " " + eventTime, formatter);
@@ -151,6 +153,7 @@ public class EventResource {
 		event.setJoin(join);
 		event.setPayment(payment);
 		event.setEventDate(dateTime);
+		event.setDuration(duration);
 		event.save();
 		
 		Slack.instance().sendMessage("Event ID " + event.getEventId() + " updated by " + user.getEmail());

@@ -11,11 +11,21 @@
   let id = null;
   let title = null;
   let join = null;
+  let duration = 1.0;
   let description = null;
   let payment = null;
   let eventDate = null;
   let eventTime = null;
   let data = null;
+
+  let durations = [
+  	{ id: "0.5", value: "0.5" },
+  	{ id: "1.0", value: "1.0" },
+  	{ id: "1.5", value: "1.5" },
+    { id: "2.0", value: "2.0" },
+    { id: "2.5", value: "2.5" },
+    { id: "3.0", value: "3.0" }
+  ];
 
   onMount(function() {
     getUser();
@@ -62,7 +72,11 @@
       description = data.description;
       eventDate = toDate(data.eventDate);
       eventTime = toTime(data.eventDate);
+      duration = data.duration.toFixed(1);
       payment = data.payment;
+
+      // Only retrieve a given event once
+      select.set(null);
     }
   }
 
@@ -94,6 +108,7 @@
       title: title,
       eventDate: eventDate,
       eventTime: eventTime,
+      duration: duration,
       description: description,
       join: join,
       payment: payment
@@ -119,17 +134,6 @@
     }
   }
 
-  const deleteEvent = async () => {
-	  const response = await fetch( $server + '/api/event/' + id, {
-      method: "delete",
-			withCredentials: true
-		});
-    if ( ! response.ok) {
-      notifier.warning('Event not deleted.');
-    }
-    goto('/');
-	}
-
   const updateEvent = async () => {
     if (eventDate == null || eventTime == null) {
       notifier.danger('Event date or time missing');
@@ -138,6 +142,7 @@
         title: title,
         eventDate: eventDate,
         eventTime: eventTime,
+        duration: duration,
         description: description,
         join: join,
         payment: payment
@@ -162,6 +167,17 @@
     }
   }
 
+    const deleteEvent = async () => {
+  	  const response = await fetch( $server + '/api/event/' + id, {
+        method: "delete",
+  			withCredentials: true
+  		});
+      if ( ! response.ok) {
+        notifier.warning('Event not deleted.');
+      }
+      goto('/');
+  	}
+
   function clear() {
     data = null;
     id = null;
@@ -171,6 +187,7 @@
     payment = null;
     eventDate = null;
     eventTime = null;
+    duration = "1.0";
     focus();
   }
 
@@ -237,7 +254,6 @@ regarding how to pay, thus implying it is a free presentation.</p>
 
 <div class=presentation>
   <Textfield label="Title" lwidth="100px" vwidth="300px" bind:value={title} focused />
-  <p></p>
   <div class=block>
     <div class=label>Date</div>
     <input id="eventDate" type="date" bind:value={eventDate}>
@@ -245,6 +261,14 @@ regarding how to pay, thus implying it is a free presentation.</p>
   <div class=block>
     <div class=label>Time</div>
     <input id="eventDate" type="time" bind:value={eventTime}>
+  </div>
+  <div class=block>
+    <div class=label>Duration</div>
+    <select bind:value={duration}>
+    	{#each durations as option}
+    		<option value={option.id}>{option.value}</option>
+    	{/each}
+    </select>
   </div>
   <p></p>
   <Textarea label="Description" vwidth="300px" vheight="100px" bind:value={description}/>
@@ -287,7 +311,7 @@ this message in error. </p>
   padding-top: 10px;
 }
 .block {
-
+  margin-top: 10px;
 }
 .label    {
     float: left;
