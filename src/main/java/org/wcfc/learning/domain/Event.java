@@ -82,11 +82,6 @@ public class Event {
 	}
 
 	public Float getDuration() {
-		// TODO : MIGRATE : This is temporary until all events have duration set
-		if (duration == null) {
-			duration = 1.0f;
-			save();
-		}
 		return duration;
 	}
 
