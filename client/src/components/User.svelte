@@ -15,7 +15,7 @@
   function doResetPassword(message) {
     dispatch('message', {
       action: 'resetPassword',
-      id: entity.userId
+      email: entity.email
     });
   }
 

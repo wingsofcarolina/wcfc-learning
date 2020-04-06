@@ -7,6 +7,7 @@
   import User from '../components/User.svelte'
 
   let data = null;
+  let email = null;
   let targetId = null;
 
   onMount(function() {
@@ -31,24 +32,28 @@
     }
   }
 
-  const resetPassword = async () => {
-    var json = JSON.stringify({
-      userId: targetId
-    });
-    const response = await fetch( $server + '/api/user/reset', {
-      method: "post",
-      withCredentials: true,
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json'
-      },
-      //make sure to serialize your JSON body
-      body: json
-    });
-    if ( ! response.ok) {
-      notifier.warning('Password reset for user failed.');
+  const passwordReset = async () => {
+    if ( ! validateEmail(email)) {
+      notifier.danger('Not a valid email address!');
     } else {
-      notifier.success('Password reset for user succeeded.');
+    	var json = JSON.stringify({
+    		address: email
+    	});
+    	const response = await fetch( $server + '/api/user/resetrequest', {
+    	  method: "post",
+        withCredentials: true,
+    	  headers: {
+    	    'Accept': 'application/json',
+    	    'Content-Type': 'application/json'
+    	  },
+    	  //make sure to serialize your JSON body
+    	  body: json
+    	});
+      if ( ! response.ok) {
+        notifier.warning('Problem encountered during registration.');
+      } else {
+        showReset = true;
+      }
     }
   }
 
@@ -75,13 +80,19 @@
 
   function handleIdeaEvent(event) {
     let action = event.detail.action;
-    targetId = event.detail.id;
     if (action == 'resetPassword') {
-      resetPassword();
+      email = event.detail.email;
+      passwordReset();
     } else if (action == 'approval') {
+      targetId = event.detail.id;
       approveRegistration();
     }
 	}
+
+  function validateEmail(email) {
+      var re = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+      return re.test(String(email).toLowerCase());
+  }
 </script>
 
 <svelte:head>
