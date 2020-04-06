@@ -21,6 +21,7 @@ import org.wcfc.learning.domain.Event;
 import org.wcfc.learning.domain.User;
 import org.wcfc.learning.domain.persistence.Persistence;
 import org.wcfc.learning.healthcheck.MinimalHealthCheck;
+import org.wcfc.learning.resources.EventResource;
 import org.wcfc.learning.resources.IdeaResource;
 import org.wcfc.learning.resources.LearningResource;
 import org.wcfc.learning.resources.Slack;
@@ -90,6 +91,7 @@ public class LearningService extends Application<LearningConfiguration> {
 		
 		// Now set up the API
 		env.jersey().register(new LearningResource(config));
+		env.jersey().register(new EventResource(config));
 		env.jersey().register(new IdeaResource(config));
 		env.jersey().register(new UserResource(config));
 		env.healthChecks().register("check", new MinimalHealthCheck());
