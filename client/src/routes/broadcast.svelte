@@ -80,15 +80,6 @@
   height: auto;
   padding-top: 10px;
 }
-.block {
-
-}
-.label    {
-    float: left;
-    text-align: left;
-    right-margin: 10px;
-    width: 100px;
-}
 .buttons {
   margin-top: 20px;
   margin-left: 100px;
