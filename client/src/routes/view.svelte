@@ -132,7 +132,7 @@
       <b>Join :</b><br>
       <div class="join">
         {#if data.join}
-          {@html anchorme(data.join)}
+          {@html anchorme(converter.makeHtml(data.join))}
         {:else}
           Not specified.
         {/if}

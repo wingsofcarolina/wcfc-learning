@@ -273,7 +273,7 @@ regarding how to pay, thus implying it is a free presentation.</p>
   <p></p>
   <Textarea label="Description" vwidth="300px" vheight="100px" bind:value={description}/>
   <p></p>
-  <Textfield label="Join" lwidth="100px" vwidth="300px" bind:value={join} />
+  <Textarea label="Join" lwidth="100px" vwidth="300px" bind:value={join} />
   <p></p>
   <Textfield label="Payment" lwidth="100px" vwidth="300px" bind:value={payment} />
 </div>
