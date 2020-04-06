@@ -62,7 +62,7 @@ public class LearningService extends Application<LearningConfiguration> {
 
 	@Override
 	public String getName() {
-		return "mccracken";
+		return "wcfc-learning";
 	}
 
 	@Override
