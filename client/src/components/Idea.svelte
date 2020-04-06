@@ -62,6 +62,9 @@
     <div class=bag-author>{idea.author.name}</div>
     <div class=bag-desc>
       {@html convert(idea.description)}
+      {#if idea.notes}
+      &nbsp;&nbsp;<div class="clickable stars" on:click={doClick.bind()}>**</div>
+      {/if}
     </div>
   </div>
 {/if}
@@ -84,6 +87,10 @@
 .clickable {
   color: #3968b3;
   cursor: pointer;
+}
+
+.stars {
+  display: inline;
 }
 
 .bag-fields {

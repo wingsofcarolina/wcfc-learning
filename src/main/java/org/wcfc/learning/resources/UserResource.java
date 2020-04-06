@@ -165,6 +165,9 @@ public class UserResource {
 		if ((address.isEmpty() || password.isEmpty() || verify.isEmpty()) && password.equals(verify)) {
 			return new Response404().build();
 		}
+		if ( ! isValid(address) ) {
+			return Response.status(400).build();
+		}
 
 		User user = createUser(name, address, password);
 		if (user != null) {
@@ -230,6 +233,10 @@ public class UserResource {
 	public Response resetRequest(Map<String, String> request) throws Exception {
 
 		String address = request.get("address");
+		if ( ! isValid(address)) {
+			return Response.status(404).build();
+		}
+		
 		User user = User.getByEmail(address);
 		if (user != null) {
 			// Create and save the request
@@ -338,6 +345,11 @@ public class UserResource {
 	/////////////////////////////////////////////////////////////////////////////
 	// Utility methods
 	/////////////////////////////////////////////////////////////////////////////
+	
+	private boolean isValid(String email) {
+		String regex = "^[\\w-_\\.+]*[\\w-_\\.]\\@([\\w]+\\.)+[\\w]+[\\w]$";
+		return email.matches(regex);
+	}
 
 	public static User createUser(String name, String email, String password) {
 		User user = null;

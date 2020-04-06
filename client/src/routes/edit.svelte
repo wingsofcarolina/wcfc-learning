@@ -100,6 +100,7 @@
       join = "";
       payment = "";
       description = data.description;
+      description += '\n\n' + data.notes;
     }
   }
 

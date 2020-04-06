@@ -5,12 +5,16 @@
   import { user, server, select, ideaId } from '../store.js'
   import Separator from '../components/Separator.svelte'
   import Idea from '../components/Idea.svelte'
+  import DialogTextarea from '../components/DialogTextarea.svelte'
 
   let elm;
   let val;
   let data = null;
   let description = "";
   let targetId = null;
+
+  let update = null;
+  let notes = null;
 
   const focus = async () => {
     if ($user && $user.anonymous != true) {
@@ -44,6 +48,29 @@
     }
   }
 
+  const getIdea = async () => {
+    var url;
+    url = $server + '/api/idea/' + targetId;
+    const response = await fetch( url, {
+      method: "get",
+      withCredentials: true,
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      }
+    });
+    if ( ! response.ok) {
+      notifier.warning('Generation of idea list failed');
+    } else {
+      data = await response.json();
+      update = data.description;
+      notes = data.notes;
+      if (typeof notes === 'undefined') {
+        notes = '';
+      }
+    }
+  }
+
   const addIdea = async () => {
     var json = JSON.stringify({
       description: description
@@ -65,6 +92,34 @@
       var stuff = await response.json();
       notifier.success('Successfully added Idea ' + stuff.ideaId);
       description = '';
+      getIdeas();
+    }
+  }
+
+  const updateIdea = async () => {
+    var json = JSON.stringify({
+      description: update,
+      notes: notes
+    });
+
+    const response = await fetch( $server + '/api/idea/update/' + targetId, {
+      method: "post",
+      withCredentials: true,
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      },
+      //make sure to serialize your JSON body
+      body: json
+    });
+    if ( ! response.ok) {
+      notifier.danger('Update of Idea failed');
+    } else {
+      var stuff = await response.json();
+      notifier.success('Successfully updated Idea ' + stuff.ideaId);
+      description = '';
+      update = null;
+      notes = null;
       getIdeas();
     }
   }
@@ -105,6 +160,11 @@
     goto("/edit");
 	}
 
+  const saveButton = async () => {
+    closeDialog();
+    updateIdea();
+	}
+
   const deleteButton = async () => {
     closeDialog();
     deleteIdea();
@@ -120,6 +180,7 @@
     let action = event.detail.action;
     targetId = event.detail.id;
     if (action == 'select') {
+      getIdea();
   		var el = document.getElementById("dialog");
   		if (el) el.style.visibility = "visible";
     } else if (action == 'vote') {
@@ -160,10 +221,16 @@
 
 <div id="dialog">
   <div>
-    <p>Do you <i>sure</i> you want to delete this <br>
-       idea or convert it into an event?</p>
+    <p>Make changes to an idea, it's notes, convert it to an idea,
+       or delete the idea?</p>
+    <DialogTextarea label="Idea" bind:value={update} focused/>
+    <DialogTextarea label="Notes" bind:value={notes}/>
+
     <button class=dialogButton on:click={closeDialog.bind()}>Cancel</button>
+    &nbsp;&nbsp;
+    <button class=dialogButton on:click={saveButton.bind()}>Save</button>
     <button class=dialogButton on:click={convertButton.bind()}>Convert</button>
+    &nbsp;&nbsp;
     <button class=dialogButton on:click={deleteButton.bind()}>Delete</button>
   </div>
 </div>

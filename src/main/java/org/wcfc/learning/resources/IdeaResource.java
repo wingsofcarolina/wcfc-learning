@@ -114,9 +114,11 @@ public class IdeaResource {
 		User user = User.getWithClaims(claims);
 		
 		String description = request.get("description"); 
+		String notes = request.get("notes"); 
 
 		Idea idea = Idea.getByIdeaId(id);
 		idea.setDescription(description);
+		idea.setNotes(notes);
 		idea.save();
 		
 		Slack.instance().sendMessage("Idea ID " + idea.getIdeaId() + " updated by " + user.getEmail());

@@ -23,6 +23,7 @@ public class Idea {
 	@Reference
 	@JsonProperty private User author;
 	@JsonProperty private String description;
+	@JsonProperty private String notes;
 	@JsonProperty private Date createdDate = new Date();
 	@JsonProperty private int upvotes;
 	
@@ -65,6 +66,14 @@ public class Idea {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public String getNotes() {
+		return notes;
+	}
+
+	public void setNotes(String notes) {
+		this.notes = notes;
 	}
 
 	public Date getCreatedDate() {
