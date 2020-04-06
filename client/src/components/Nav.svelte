@@ -45,7 +45,13 @@
   {#if $user && $user.admin == true}
     <div class="left"><a class:selected='{segment === "edit"}' href='edit'>add/edit</a></div>
 	{/if}
+
+  <div class="left spacer">&#124;&#124;</div>
+
   <div class="left"><a class:selected='{segment === "ideas"}' href='ideas'>ideas</a></div>
+
+  <div class="left spacer">&#124;&#124;</div>
+
   <div class="left"><a class:selected='{segment === "about"}' href='about'>about</a></div>
 	{#if $user && $user.anonymous != true}
     <div class="right"><a class:selected='{segment === "profile"}' href='profile'>profile</a></div>
@@ -82,7 +88,14 @@
 		display: block;
 		clear: both;
 	}
-
+  .spacer {
+    width: 30px;
+    text-align: center;
+    vertical-align: bottom;
+    text-decoration: none;
+    padding: 1em 0.5em;
+    display: block;
+  }
 	.left {
 		display: block;
 		float: left;

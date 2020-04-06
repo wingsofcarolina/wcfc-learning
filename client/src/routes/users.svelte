@@ -78,11 +78,21 @@
     }
   }
 
+  function yesResponse() {
+    var el = document.getElementById("dialog");
+    if (el) el.style.visibility = "hidden";
+    passwordReset();
+  }
+  function noResponse() {
+    var el = document.getElementById("dialog");
+    if (el) el.style.visibility = "hidden";
+  }
   function handleIdeaEvent(event) {
     let action = event.detail.action;
     if (action == 'resetPassword') {
       email = event.detail.email;
-      passwordReset();
+      var el = document.getElementById("dialog");
+  		if (el) el.style.visibility = "visible";
     } else if (action == 'approval') {
       targetId = event.detail.id;
       approveRegistration();
@@ -118,6 +128,47 @@
   you can go argue your case with <a href=mailto:dfrye@planez.co>Dwight Frye</a>.
 {/if}
 
+<div id="dialog">
+  <div>
+    <p>Are you sure you want to reset this user's password?</p>
+    <button class=dialog-button on:click={yesResponse.bind()}>Yes</button>
+    <button class=dialog-button on:click={noResponse.bind()}>No</button>
+  </div>
+</div>
+
 <style>
 .users {}
+#dialog {
+  visibility: hidden;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  z-index: 1000;
+}
+#dialog div {
+  margin: 100px auto;
+  background-color: #f2f2f2;
+  border-radius: 10px;
+  -webkit-border-radius: 10px;
+  -moz-border-radius:  10px;
+  border:1px solid #666666;
+  padding:15px;
+  text-align:center;
+  font-weight: bold;
+  font-size: 15px;
+  border: 3px solid #cccccc;
+  position: absolute;
+  left: 50%;
+  top: 100px;
+  transform: translate(-50%, -50%);
+  -ms-transform: translate(-50%, -50%);
+  -webkit-transform: translate(-50%, -50%);
+}
+.dialog-button {
+  margin-left: 5px;
+  margin-right: 5px;
+}
 </style>
