@@ -9,7 +9,7 @@
 
   let elm;
   let val;
-  let data = null;
+  $: data = null;
   let description = "";
   let targetId = null;
 
