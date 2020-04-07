@@ -80,6 +80,7 @@
 .thumb-image {
   position: absolute;
   margin-left: 20px;
+  cursor: pointer;
 }
 .thumb-count {
   position: absolute;

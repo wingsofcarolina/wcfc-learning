@@ -42,9 +42,6 @@
 		// Only set the version once per launch
 		// of the application. After that, we just do
 		// version checks
-		console.log('Current version     : ', $version);
-		console.log('Last Check version  : ', $lastCheck);
-		console.log('Server version      : ', serverVersion);
 		if ($version == null) {
 			version.set(serverVersion);
 			console.log('Initial version is : ', $version);
