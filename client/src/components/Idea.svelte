@@ -63,9 +63,9 @@
       {#if idea.notes}
         &nbsp;&nbsp;
         {#if $user && $user.anonymous != true}
-          <div class="clickable stars" on:click={doClick.bind()}>**</div>
-        {:else}
-          **
+          <div class="clickable note_icon" on:click={doClick.bind()}>
+            <img src="/icons8-note-16.png" alt="Note">
+          </div>
         {/if}
       {/if}
     </div>
@@ -93,7 +93,7 @@
   cursor: pointer;
 }
 
-.stars {
+.note_icon {
   display: inline;
 }
 

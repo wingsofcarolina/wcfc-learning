@@ -23,6 +23,13 @@ back-end is  built using the Java <i>DropWizard</i> restful server framework.
 Both are delivered as a unit in a single <i>Docker</i> container. The database
 is <i>MongoDB</i>, accessed from Java using the  <i>Morphia</i> library.</p>
 
+Some icons have been provided by Icon8. They include the following icons :
+
+<ul>
+<li><a target="_blank" href="https://icons8.com/icons/set/note">Note icon</a>
+		icon by <a target="_blank" href="https://icons8.com">Icons8</a>
+</ul>
+
 <hr> <p><strong>If you have a question you've been asked, and don't see it here,
 send it and the answer to <a href="mailto:dfrye@planez.co">dfrye@planez.co</a>
 so it can be included in this question set!</strong></p>
