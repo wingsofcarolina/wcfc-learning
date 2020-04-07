@@ -27,7 +27,6 @@
   }
 
   function toDate(timestamp) {
-    console.log(timestamp);
     let date = new Date(timestamp);
     var dd = date.getDate();
     var mm = date.getMonth()+1;
