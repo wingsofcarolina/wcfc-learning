@@ -33,3 +33,11 @@ Some icons have been provided by Icon8. They include the following icons :
 <hr> <p><strong>If you have a question you've been asked, and don't see it here,
 send it and the answer to <a href="mailto:dfrye@planez.co">dfrye@planez.co</a>
 so it can be included in this question set!</strong></p>
+
+<hr>
+<h2>Change Log</h2>
+<h3>Changes in 1.2.1</h3>
+<ul>
+<li>Add pointer cursor to thumbs-up icon</li>
+<li>Change the note indicator on Ideas from a ** to a note icon</li>
+</ul>

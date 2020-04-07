@@ -5,7 +5,7 @@
 
 	<groupId>org.wcfc</groupId>
 	<artifactId>wcfc-learning</artifactId>
-	<version>1.2.0</version>
+	<version>1.2.1</version>
 	<packaging>jar</packaging>
 
 	<name>wcfc-learning</name>
