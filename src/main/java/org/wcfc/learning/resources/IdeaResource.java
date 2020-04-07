@@ -150,14 +150,10 @@ public class IdeaResource {
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response voteForIdea(@CookieParam("wcfc.learning.token") Cookie cookie,
 			@PathParam("id") Long ideaId,
-			Map<String, String> request) throws AuthenticationException {
-		Jws<Claims> claims = AuthUtils.instance().validateCookie(cookie);
+			Map<String, String> request) {
 		
+		User user = AuthUtils.getUserFromCookie(cookie);
 		Idea idea = null;
-		
-		@SuppressWarnings("unused")
-		User user = User.getWithClaims(claims);
-
 		if (voteCache.addVote(ideaId, user.getUserId())) {
 			idea = Idea.getByIdeaId(ideaId);
 			idea.incrementVote();
@@ -166,7 +162,7 @@ public class IdeaResource {
 			Slack.instance().sendMessage("Idea ID " + idea.getIdeaId() + " upvoted by " + user.getEmail());
 		}
 
-		return Response.ok().entity(idea).build();
+		return Response.ok().entity(idea).cookie(AuthUtils.instance().generateCookie(user)).build();
 	}
 
 	@POST

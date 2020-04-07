@@ -22,12 +22,10 @@
   }
 
   const doVote = async () => {
-    if ($user.anonymous != true) {
       dispatch('message', {
         action: 'vote',
         id: idea.ideaId
       });
-    }
   }
 
   function convert(rawText) {
