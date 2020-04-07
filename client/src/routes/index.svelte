@@ -2,12 +2,14 @@
 	import { onMount } from 'svelte';
 	import { goto } from '@sapper/app';
 	import { notifier } from '@beyonk/svelte-notifications'
-	import { version, user, server, select, ideaId } from '../store.js'
+	import { version, lastCheck, allowReload, user, server, select, ideaId } from '../store.js'
 	import { getSanitizingConverter } from 'pagedown';
 	import Event from '../components/Event.svelte'
 
-	let feedback = "";
-	let helper = null;
+	let serverVersion = 'N/A';
+	if ($allowReload == null) {
+		allowReload.set(true);
+	}
 
 	var data = null;
 	let id = null;
@@ -28,15 +30,36 @@
 	});
 
 	const getVersion = async () => {
+		// Retrieve the version from the server
 		const response = await fetch( $server + '/api/version', {
 			withCredentials: true
 		});
 		if (response.ok) {
 			const json = await response.json();
-			version.set(json.version);
-		} else {
-			version.set("N/A");
+			serverVersion = json.version;
 		}
+
+		// Only set the version once per launch
+		// of the application. After that, we just do
+		// version checks
+		console.log('Current version     : ', $version);
+		console.log('Last Check version  : ', $lastCheck);
+		console.log('Server version      : ', serverVersion);
+		if ($version == null) {
+			version.set(serverVersion);
+			console.log('Initial version is : ', $version);
+		} else {
+			if ($version != serverVersion) {
+				console.log('New version available : ', serverVersion);
+				console.log('Do we allow reloading : ', $allowReload);
+				if ($allowReload || serverVersion != $lastCheck) {
+					reload_dialog();
+				} else {
+					console.log('Reloading suppressed ....');
+				}
+			}
+		}
+		lastCheck.set(serverVersion);
 	}
 
 	const getUser = async () => {
@@ -69,49 +92,24 @@
     }
   }
 
-	// Notify the maintainer of some feedback entered
-	// by a user in the feedback dialog.
-	const notify = async () => {
-		var el = document.getElementById("dialog");
+	function noButton() {
+		var el = document.getElementById("reload_dialog");
 		if (el) el.style.visibility = "hidden";
-		if (user.anonymous == true) {
-			helper = 'Anonymous';
-		} else {
-			helper = $user.name + " (" + $user.email + ")";
-		}
-
-		var json = JSON.stringify({
-			id: id,
-			name: helper,
-			message: feedback
-		});
-		fetch( $server + '/api/message', {
-		  method: "post",
-		  headers: {
-		    'Accept': 'application/json',
-		    'Content-Type': 'application/json'
-		  },
-		  //make sure to serialize your JSON body
-		  body: json
-		});
+		allowReload.set(false);
+		console.log('Suppressing reload, allowReload = ', $allowReload);
 	}
 
-	function cancel() {
-		var el = document.getElementById("dialog");
+	function yesButton() {
+		var el = document.getElementById("reload_dialog");
 		if (el) el.style.visibility = "hidden";
+
+		// Reload the application from the server!
+		location.reload(true);
 	}
 
-	function dialog() {
-		if ($user && $user.admin == true) {
-			select.set(id);
-			ideaId.set(null);
-			goto('/manage');
-	 	} else {
-			feedback = "";
-			helper = null;
-			var el = document.getElementById("dialog");
-			if (el) el.style.visibility = "visible";
-		}
+	function reload_dialog() {
+		var el = document.getElementById("reload_dialog");
+		if (el) el.style.visibility = "visible";
 	}
 </script>
 
@@ -131,12 +129,12 @@
 	</div>
 	{/if}
 
-	<div id="dialog">
+	<div id="reload_dialog" class="dialog">
 	  <div>
-	    <p>What feedback do you have regarding this event?</p>
-			<textarea rows="4" cols="40" bind:value={feedback}></textarea><p>
-			<button on:click={cancel.bind()}>Cancel</button>
-			<input type="submit" value="Submit" on:click={notify.bind()}>
+			<p>A new version ({serverVersion}) of the server has been detected.</p>
+			<p>Do you want to force the reload of your browser?.</p>
+			<button class=dialog-button on:click={noButton.bind()}>No</button>
+			<button class=dialog-button on:click={yesButton.bind()}>Yes</button>
 	  </div>
 	</div>
 </div>
@@ -151,7 +149,7 @@
 			font-size: 2em;
 		}
 	}
-	#dialog {
+	.dialog {
 		visibility: hidden;
 		position: absolute;
 		left: 0;
@@ -161,7 +159,7 @@
 		text-align: center;
 		z-index: 1000;
 	}
-	#dialog div {
+	.dialog div {
 		margin: 100px auto;
 		background-color: #f2f2f2;
 		border-radius: 10px;
@@ -179,5 +177,9 @@
 		transform: translate(-50%, -50%);
 		-ms-transform: translate(-50%, -50%);
 		-webkit-transform: translate(-50%, -50%);
+	}
+	.dialog-button {
+	  margin-left: 5px;
+	  margin-right: 5px;
 	}
 </style>

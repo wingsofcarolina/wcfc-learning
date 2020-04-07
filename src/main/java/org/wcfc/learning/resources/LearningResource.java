@@ -15,6 +15,7 @@ import java.util.jar.Manifest;
 import javax.ws.rs.CookieParam;
 import javax.ws.rs.GET;
 import javax.ws.rs.POST;
+import javax.ws.rs.PUT;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.Cookie;
@@ -42,6 +43,7 @@ import org.wcfc.learning.responses.Response404;
 public class LearningResource {
 	private static final Logger LOG = LoggerFactory.getLogger(LearningResource.class);
 	private static LearningConfiguration config;
+	private static String versionOverride = null;
 	private SimpleDateFormat dateFormatGmt;
 	private Mailer mailer;
 
@@ -75,6 +77,17 @@ public class LearningResource {
 		}
 	}
 	
+	@PUT
+	@Path("version")
+	@Produces("application/json")
+	public Response setVersion(String newVersion) {
+		versionOverride = newVersion;
+		
+		Map<String, String> version = getBuildMetadata();
+
+		return Response.ok().entity(version).build();
+	}
+
 	@POST
 	@Path("broadcast")
 	@Produces(MediaType.APPLICATION_JSON)
@@ -120,7 +133,11 @@ public class LearningResource {
 		Map<String, String> version = new HashMap<String, String>();
 		
 		if (config.getMode().equals("DEV")) {
-            version.put("version", "DEV");
+            if (versionOverride != null) {
+            	version.put("version", versionOverride);
+            } else {
+            	version.put("version", "DEV");
+            }
             version.put("build", "DEV");
             return version;
 		} else {
