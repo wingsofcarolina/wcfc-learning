@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '@sapper/app';
 	import { notifier } from '@beyonk/svelte-notifications'
-	import { user, server, select, ideaId } from '../store.js'
+	import { version, user, server, select, ideaId } from '../store.js'
 	import { getSanitizingConverter } from 'pagedown';
 	import Event from '../components/Event.svelte'
 
@@ -22,9 +22,22 @@
 	// is logged in).
 	onMount(async () => {
 		server.set(''); // http://localhost:9321
+		getVersion();
 		getEvents();
 		getUser();
 	});
+
+	const getVersion = async () => {
+		const response = await fetch( $server + '/api/version', {
+			withCredentials: true
+		});
+		if (response.ok) {
+			const json = await response.json();
+			version.set(json.version);
+		} else {
+			version.set("N/A");
+		}
+	}
 
 	const getUser = async () => {
 	  const response = await fetch( $server + '/api/user/current', {

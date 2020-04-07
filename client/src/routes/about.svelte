@@ -1,24 +1,5 @@
 <script>
-import { onMount } from 'svelte';
-import { server } from '../store.js'
-
-let version = "N/A";
-
-onMount(async () => {
-	getVersion();
-});
-
-const getVersion = async () => {
-	const response = await fetch( $server + '/api/version', {
-		withCredentials: true
-	});
-	if (response.ok) {
-		const json = await response.json();
-		version = json.version;
-	} else {
-		version = "N/A";
-	}
-}
+import { version } from '../store.js'
 
 </script>
 
@@ -28,7 +9,7 @@ const getVersion = async () => {
 
 <h1>About</h1>
 
-<p> The WCFC Learning Center (version {version}) has been created to allow those
+<p> The WCFC Learning Center (version {$version}) has been created to allow those
 members of the WCFC community (primarily instructors) to communicate details of
 online events they are hosting. This system was created in the wake of the 2019/2020
 COVID-19 pandemic to support continuing training while flight operations at the
