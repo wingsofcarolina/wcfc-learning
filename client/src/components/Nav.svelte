@@ -6,6 +6,10 @@
 
 	export let segment;
 
+  const home = async () => {
+    goto('/');
+  }
+
   const login = async () => {
     goto('/login');
   }
@@ -30,8 +34,8 @@
 
 <div class="banner">
   <div class=branding>
-  <div style="float:left;padding:10px;padding-right:30px;"><img src=/WCFC-logo.jpg alt="WCFC"></div>
-  <div style="float:right;margin-top:10px;">Wings of Carolina Learning Center</div>
+    <div class=logo on:click={home.bind()}><img src=/WCFC-logo.jpg alt="WCFC"></div>
+    <div class=title>Wings of Carolina Learning Center</div>
   </div>
   {#if $user && $user.anonymous != true}
     <div class="log-in-out nav_button" on:click={logout.bind()}>{username()}</div>
@@ -66,6 +70,16 @@
 
 
 <style>
+  .logo {
+    float:left;
+    padding:10px;
+    padding-right:30px;
+    cursor: pointer;
+  }
+  .title {
+    float:right;
+    margin-top:10px;
+  }
 	.nav {
 		border-bottom: 2px solid rgba(255,62,0,0.2);
 		font-weight: 300;
