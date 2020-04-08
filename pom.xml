@@ -5,7 +5,7 @@
 
 	<groupId>org.wcfc</groupId>
 	<artifactId>wcfc-learning</artifactId>
-	<version>1.2.1</version>
+	<version>1.2.2</version>
 	<packaging>jar</packaging>
 
 	<name>wcfc-learning</name>
@@ -22,7 +22,7 @@
 		<docker.registry>planez.co:5000</docker.registry>
 		<dockerRegistry>${docker.registry}</dockerRegistry>
 		<dockerTag>${project.version}</dockerTag>
-		<dockerImage>${dockerRegistry}/${project.artifactId}</dockerImage>
+		<dockerImage>${dockerRegistry}/${project.artifactId}:${project.version}</dockerImage>
 		<containerName>wcfc-learning</containerName>
 	</properties>
 
@@ -441,15 +441,9 @@
 							<alias>${containerName}</alias>
 							<build>
 								<dockerFileDir>${project.basedir}/docker</dockerFileDir>
-								<tags>
-									<tag>${dockerTag}</tag>
-								</tags>
 							</build>
 							<run>
 								<namingStrategy>alias</namingStrategy>
-								<ports>
-									<port>9001</port>
-								</ports>
 							</run>
 						</image>
 					</images>

@@ -42,7 +42,11 @@ so it can be included in this question set!</strong></p>
 <h2>Change Log</h2>
 <h3>Changes in 1.2.2</h3>
 <ul>
-<li>Provide some context help on data entry fields</li>
+<li>Tooltip context help has been added to some fields</li>
+<li>The ability to add a note to an event that has passed</li>
+<li>Highlighting still-to-happen versus already-happened events</li>
+<li>Make it possible for users to see notes about passed events</li>
+<li>Change the order of events so that the events in the future are on top</li>
 </ul>
 
 <h3>Changes in 1.2.1</h3>
