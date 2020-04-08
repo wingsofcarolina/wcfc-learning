@@ -60,7 +60,7 @@
   }
 
   function jsDate(ldt) {
-    let date = new Date(ldt[0],ldt[1],ldt[2]);
+    let date = new Date(ldt[0],ldt[1]-1,ldt[2]);
     date.setHours(ldt[3]);
     date.setMinutes(ldt[4]);
     return date;
@@ -68,14 +68,19 @@
 
   function inTheFuture(event) {
     let now = new Date();
+    console.log('Now         : ', now);
     let eventDate = jsDate(event.eventDate);
+    console.log('Event start : ', eventDate);
     let eventEnd = eventDate;
     let hours = Math.floor(event.duration);
     eventEnd.setHours(eventEnd.getHours() + hours);
+    console.log('Event end   : ', eventEnd);
     if (hours != event.duration) {
       eventEnd.setMinutes(eventEnd.getMinutes() + 30);
     }
-    return eventEnd > now;
+    let result = eventEnd > now;
+    console.log('Result      : ', result);
+    return result;
   }
 </script>
 
