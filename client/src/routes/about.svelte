@@ -34,12 +34,20 @@ Some icons have been provided by Icon8. They include the following icons :
 		icon by <a target="_blank" href="https://icons8.com">Icons8</a>
 </ul>
 
-<hr> <p><strong>If you have a question you've been asked, and don't see it here,
-send it and the answer to <a href="mailto:dfrye@planez.co">dfrye@planez.co</a>
-so it can be included in this question set!</strong></p>
+<hr> <p><strong>If you have problems with the system, or suggestions for new
+functionality send mail to <a href="mailto:dfrye@planez.co">dfrye@planez.co</a>
+so your input can be considered.</strong></p>
 
 <hr>
 <h2>Change Log</h2>
+
+<h3>Changes in 1.2.4</h3>
+<ul>
+<li>Rework how events are displayed (upcoming versus past)</li>
+<li>Fix a CSS error that crept in during v1.2.3</li>
+<li>Fix a typos on the About page</li>
+</ul>
+
 <h3>Changes in 1.2.3</h3>
 <ul>
 <li>Fix an "off by one" error in a date conversion</li>
