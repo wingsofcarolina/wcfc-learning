@@ -18,7 +18,8 @@
     border: solid 1px black;
     border-radius: 2px;
     margin: 5px;
-    padding: 5px;
+    padding: 15px;
     text-align: left;
+    font-weight: normal;
 }
 </style>
