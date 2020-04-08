@@ -68,19 +68,14 @@
 
   function inTheFuture(event) {
     let now = new Date();
-    console.log('Now         : ', now);
     let eventDate = jsDate(event.eventDate);
-    console.log('Event start : ', eventDate);
     let eventEnd = eventDate;
     let hours = Math.floor(event.duration);
     eventEnd.setHours(eventEnd.getHours() + hours);
-    console.log('Event end   : ', eventEnd);
     if (hours != event.duration) {
       eventEnd.setMinutes(eventEnd.getMinutes() + 30);
     }
-    let result = eventEnd > now;
-    console.log('Result      : ', result);
-    return result;
+    return eventEnd > now;
   }
 </script>
 

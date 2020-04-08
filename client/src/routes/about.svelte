@@ -40,7 +40,7 @@ so it can be included in this question set!</strong></p>
 
 <hr>
 <h2>Change Log</h2>
-h3>Changes in 1.2.3</h3>
+<h3>Changes in 1.2.3</h3>
 <ul>
 <li>Fix an "off by one" error in a date conversion</li>
 </ul>
