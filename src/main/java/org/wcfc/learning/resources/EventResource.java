@@ -85,7 +85,7 @@ public class EventResource {
 	@Path("all")
 	@Produces("application/json")
 	public Response events() {
-		List<Event> events = Event.getAllEventsReverse();
+		List<Event> events = Event.getAllEvents();
 		
 		return Response.ok().entity(events).build();
 	}

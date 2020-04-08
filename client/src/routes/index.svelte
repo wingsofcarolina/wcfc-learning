@@ -155,6 +155,25 @@
     let rawMarkup = converter.makeHtml(rawText);
     return rawMarkup.replace(/^(?:<p>)?(.*?)(?:<\/p>)?$/, "$1")
   }
+
+	function jsDate(ldt) {
+    let date = new Date(ldt[0],ldt[1]-1,ldt[2]);
+    date.setHours(ldt[3]);
+    date.setMinutes(ldt[4]);
+    return date;
+  }
+
+  function inTheFuture(event) {
+    let now = new Date();
+    let eventDate = jsDate(event.eventDate);
+    let eventEnd = eventDate;
+    let hours = Math.floor(event.duration);
+    eventEnd.setHours(eventEnd.getHours() + hours);
+    if (hours != event.duration) {
+      eventEnd.setMinutes(eventEnd.getMinutes() + 30);
+    }
+    return eventEnd > now;
+  }
 </script>
 
 <svelte:head>
@@ -168,9 +187,22 @@
 	<div class=events>
 		<Event header />
 		{#each data as event }
-			<Event event={event} on:message={handleIdeaEvent} />
+			{#if inTheFuture(event)}
+				<Event event={event} on:message={handleIdeaEvent} />
+			{/if}
 		{/each}
 	</div>
+
+	<h2>Past Events</h2>
+	<div class=events>
+		<Event header />
+		{#each data as event }
+			{#if ! inTheFuture(event)}
+				<Event event={event} on:message={handleIdeaEvent} />
+			{/if}
+		{/each}
+	</div>
+
 	{/if}
 
 	<div id="reload_dialog" class="dialog">
@@ -184,7 +216,7 @@
 
 	<div id="note_dialog" class="dialog">
 		<div>
-			<p>These are the finalization notes for event {targetId}.</p>
+			<p>These are the notes for event {targetId}.</p>
 			<EventNote id={targetId} notes={targetNotes} />
 			<button class=dialog-button on:click={dismissButton.bind()}>Dismiss</button>
 		</div>
@@ -192,6 +224,10 @@
 </div>
 
 <style>
+	h2 {
+		margin-top: 20px;
+	}
+
 	button {
 		text-align: center;
 	}
