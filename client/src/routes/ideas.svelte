@@ -205,6 +205,9 @@
     <div class=label on:click={addIdea.bind()}>Add</div>
     <div class=value>
       <textarea cols="40" bind:value={description} bind:this={val} on:keypress={keypress.bind()}></textarea>
+      <div class="tooltip"><img alt=help src="/icons8-help-16.png">
+        <span class="tooltiptext">Enter a short title or description of your idea for a talk.</span>
+      </div>
     </div>
   </div>
 </div>
@@ -238,6 +241,9 @@
 <style>
 .entry {
   height: 50px;
+}
+.value {
+  display: inline-block;
 }
 .line {
   height: auto;
@@ -287,5 +293,54 @@
   transform: translate(-50%, -50%);
   -ms-transform: translate(-50%, -50%);
   -webkit-transform: translate(-50%, -50%);
+}
+
+/* Tooltip container */
+.tooltip {
+  position: relative;
+  display: inline-block;
+  /* border-bottom: 1px dotted black; /* If you want dots under the hoverable text */
+  margin-left: 10px;
+  vertical-align: top;
+}
+
+/* Tooltip text */
+.tooltip .tooltiptext {
+  visibility: hidden;
+  width: 120px;
+  background-color: #555;
+  color: #fff;
+  text-align: center;
+  padding: 5px 0;
+  border-radius: 6px;
+
+  /* Position the tooltip text */
+  position: absolute;
+  z-index: 1;
+  bottom: 125%;
+  left: 50%;
+  margin-left: -60px;
+
+  /* Fade in tooltip */
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+/* Tooltip arrow */
+.tooltip .tooltiptext::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: #555 transparent transparent transparent;
+}
+
+/* Show the tooltip text when you mouse over the tooltip container */
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+  opacity: 1;
 }
 </style>

@@ -28,6 +28,8 @@ Some icons have been provided by Icon8. They include the following icons :
 <ul>
 <li><a target="_blank" href="https://icons8.com/icons/set/note">Note icon</a>
 		icon by <a target="_blank" href="https://icons8.com">Icons8</a>
+<li><a target="_blank" href="https://icons8.com/icons/set/help">Help icon</a>
+		icon by <a target="_blank" href="https://icons8.com">Icons8</a>
 </ul>
 
 <hr> <p><strong>If you have a question you've been asked, and don't see it here,

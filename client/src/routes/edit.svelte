@@ -254,7 +254,8 @@ field, and if left empty will result in no information provided to the attendees
 regarding how to pay, thus implying it is a free presentation.</p>
 
 <div class=presentation>
-  <Textfield label="Title" lwidth="100px" vwidth="300px" bind:value={title} focused />
+  <Textfield label="Title" lwidth="100px" vwidth="300px" bind:value={title} focused
+             help="Enter a brief title for your talk."/>
   <div class=block>
     <div class=label>Date</div>
     <input id="eventDate" type="date" bind:value={eventDate}>
@@ -272,11 +273,14 @@ regarding how to pay, thus implying it is a free presentation.</p>
     </select>
   </div>
   <p></p>
-  <Textarea label="Description" vwidth="300px" vheight="100px" bind:value={description}/>
+  <Textarea label="Description" vwidth="300px" vheight="100px" bind:value={description}
+            help="Give details regarding what you want to present to those who join your presentation."/>
   <p></p>
-  <Textarea label="Join" lwidth="100px" vwidth="300px" bind:value={join} />
+  <Textarea label="Join" lwidth="100px" vwidth="300px" bind:value={join}
+            help="Details on how to join your presentation, including URLs, if any."/>
   <p></p>
-  <Textfield label="Payment" lwidth="100px" vwidth="300px" bind:value={payment} />
+  <Textfield label="Payment" lwidth="100px" vwidth="300px" bind:value={payment}
+             help="Explain how you wish to be paid."/>
 </div>
 
 <div class=buttons>
