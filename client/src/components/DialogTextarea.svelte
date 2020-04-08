@@ -30,6 +30,7 @@
 
 <style>
 .line {
+  width: 300px;
   height: auto;
 }
 .label    {
@@ -42,9 +43,10 @@
 }
 .value  {
     background: #ffffff;
-    width: 300px;
+    width: auto;
     display: inline;
     height: auto;
+    display: inline;
 }
-textarea { width: 100%; }
+textarea { width: 90%; }
 </style>

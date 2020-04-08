@@ -11,7 +11,7 @@
   let id = null;
   let title = null;
   let join = null;
-  let duration = 1.0;
+  let duration = "1.0";
   let description = null;
   let payment = null;
   let eventDate = null;
@@ -298,8 +298,8 @@ regarding how to pay, thus implying it is a free presentation.</p>
 <div id="dialog">
   <div>
     <p>Are you sure you want to delete this event?</p>
-    <button on:click={closeDialog.bind()}>Cancel</button>
-    <button on:click={deleteButton.bind()}>Delete</button>
+    <button class=dialogButton on:click={closeDialog.bind()}>Cancel</button>
+    <button class=dialogButton on:click={deleteButton.bind()}>Delete</button>
   </div>
 </div>
 
@@ -329,6 +329,10 @@ this message in error. </p>
   margin-left: 100px;
 }
 
+.dialogButton {
+  padding-right: 10px;
+  padding-left: 10px;
+}
 #dialog {
   visibility: hidden;
   position: fixed;

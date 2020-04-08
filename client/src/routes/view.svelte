@@ -5,9 +5,11 @@
   import { user, server, select } from '../store.js'
   import anchorme from 'anchorme'
   import Separator from '../components/Separator.svelte'
+  import DialogTextarea from '../components/DialogTextarea.svelte'
   import { getSanitizingConverter } from 'pagedown';
 
-  let data;
+  let event;
+  let notes = null;
   var converter = getSanitizingConverter();
 
   // When this page is mounted set the global server
@@ -32,12 +34,12 @@
     if ( ! response.ok) {
       notifier.danger('Generation of event list failed');
     } else {
-      data = await response.json();
+      event = await response.json();
     }
   }
 
   const deleteEvent = async () => {
-	  const response = await fetch( $server + '/api/event/' + data.eventId, {
+	  const response = await fetch( $server + '/api/event/' + event.eventId, {
       method: "delete",
 			withCredentials: true
 		});
@@ -47,24 +49,63 @@
     goto('/');
 	}
 
+  const addNote = async () => {
+    var json = JSON.stringify({
+      notes: notes
+    });
+
+    const response = await fetch( $server + '/api/event/notes/' + event.eventId, {
+      method: "post",
+      withCredentials: true,
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      },
+      //make sure to serialize your JSON body
+      body: json
+    });
+    if ( ! response.ok) {
+      notifier.warning('Update of Event notes failed');
+    } else {
+      notifier.success('Successfully updated notes for Event ' + event.eventId);
+    }
+  }
+
   const editEvent = async () => {
-    select.set(data.eventId);
+    select.set(event.eventId);
     goto('/edit');
   }
 
   // Dialog support (start)
 	const deleteButton = async () => {
-    closeDialog();
+    closeDeleteButton();
     deleteEvent();
 	}
 
-	function closeDialog() {
-		var el = document.getElementById("dialog");
+	function closeDeleteButton() {
+		var el = document.getElementById("delete_dialog");
 		if (el) el.style.visibility = "hidden";
 	}
 
-	function dialogButton() {
-		var el = document.getElementById("dialog");
+  function closeNotesButton() {
+		var el = document.getElementById("notes_dialog");
+		if (el) el.style.visibility = "hidden";
+	}
+
+  function saveNotesButton() {
+		var el = document.getElementById("notes_dialog");
+		if (el) el.style.visibility = "hidden";
+    // Now push the notes to the server
+    addNote();
+	}
+
+	function deleteDialogButton() {
+		var el = document.getElementById("delete_dialog");
+		if (el) el.style.visibility = "visible";
+	}
+  function notesDialogButton() {
+    notes = event.notes;
+		var el = document.getElementById("notes_dialog");
 		if (el) el.style.visibility = "visible";
 	}
   // Dialog support (end)
@@ -99,21 +140,40 @@
     let rawMarkup = converter.makeHtml(rawText);
     return rawMarkup.replace(/^(?:<p>)?(.*?)(?:<\/p>)?$/, "$1")
   }
+
+  function jsDate(ldt) {
+    let date = new Date(ldt[0],ldt[1],ldt[2]);
+    date.setHours(ldt[3]);
+    date.setMinutes(ldt[4]);
+    return date;
+  }
+
+  function inTheFuture(event) {
+    let now = new Date();
+    let eventDate = jsDate(event.eventDate);
+    let eventEnd = eventDate;
+    let hours = Math.floor(event.duration);
+    eventEnd.setHours(eventEnd.getHours() + hours);
+    if (hours != event.duration) {
+      eventEnd.setMinutes(eventEnd.getMinutes() + 30);
+    }
+    return eventEnd > now;
+  }
 </script>
 
 <div class=presentation>
-  {#if data}
-    <h1>{@html convert(data.title)}</h1>
+  {#if event}
+    <h1>{@html convert(event.title)}</h1>
     <div class="presented">Presented on
-        <span id="date">{toDate(data.eventDate)}</span> at
-        <span id="date">{toTime(data.eventDate)}</span>
-        by <span id="presenter">{data.presenter.name}</span>
+        <span id="date">{toDate(event.eventDate)}</span> at
+        <span id="date">{toTime(event.eventDate)}</span>
+        by <span id="presenter">{event.presenter.name}</span>
     </div>
 
     <div class="duration_box">
       <div class="duration">
-        <b>Duration :</b> {data.duration}
-        {#if data.duration > 1.0}
+        <b>Duration :</b> {event.duration}
+        {#if event.duration > 1.0}
           hours
         {:else}
           hour
@@ -124,15 +184,15 @@
     <div class="description_box">
       <b>Description :</b><br>
       <div class="description">
-        {@html anchorme(converter.makeHtml(data.description))}
+        {@html anchorme(converter.makeHtml(event.description))}
       </div>
     </div>
 
     <div class="join_box">
       <b>Join :</b><br>
       <div class="join">
-        {#if data.join}
-          {@html anchorme(converter.makeHtml(data.join))}
+        {#if event.join}
+          {@html anchorme(converter.makeHtml(event.join))}
         {:else}
           Not specified.
         {/if}
@@ -141,30 +201,44 @@
 
     <div class="payment_box">
       <b>Payment :</b><br>
-      {#if data.payment}
-        <div class="payment">{@html anchorme(data.payment)}</div>
+      {#if event.payment}
+        <div class="payment">{@html anchorme(event.payment)}</div>
       {:else}
         Not specified.
       {/if}
     </div>
 
-    {#if $user && ($user.admin == true || $user.userId == data.presenter.userId)}
+    {#if $user && ($user.admin == true || $user.userId == event.presenter.userId)}
       <div class=buttons>
-        {#if data}
-        <button type="button" on:click={editEvent.bind()}>Edit</button>
-        <button type="button" on:click={dialogButton.bind()}>Delete</button>
+        {#if event}
+          {#if inTheFuture(event) == true}
+            <button type="button" on:click={editEvent.bind()}>Edit</button>
+            <button type="button" on:click={deleteDialogButton.bind()}>Delete</button>
+          {:else}
+            <button type="button" on:click={notesDialogButton.bind()}>Add/Update Past Event Notes</button>
+          {/if}
         {/if}
       </div>
     {/if}
   {/if}
 
-  <div id="dialog">
+  <div id="delete_dialog" class="dialog">
     <div>
       <p>Are you sure you want to delete this event?</p>
-      <button class=dialogButton on:click={closeDialog.bind()}>Cancel</button>
+      <button class=dialogButton on:click={closeDeleteButton.bind()}>Cancel</button>
       <button class=dialogButton on:click={deleteButton.bind()}>Delete</button>
     </div>
   </div>
+
+  <div id="notes_dialog" class="dialog">
+    <div>
+      <p>Enter finalization notes for this event.</p>
+      <DialogTextarea label="Notes" bind:value={notes} />
+      <button class=dialogButton on:click={closeNotesButton.bind()}>Cancel</button>
+      <button class=dialogButton on:click={saveNotesButton.bind()}>Save</button>
+    </div>
+  </div>
+
 </div>
 
 <style>
@@ -200,7 +274,7 @@
   padding-right: 10px;
   padding-left: 10px;
 }
-#dialog {
+.dialog {
   visibility: hidden;
   position: absolute;
   left: 0;
@@ -210,7 +284,7 @@
   text-align: center;
   z-index: 1000;
 }
-#dialog div {
+.dialog div {
   margin: 100px auto;
   background-color: #f2f2f2;
   border-radius: 10px;

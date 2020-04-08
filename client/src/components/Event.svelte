@@ -2,8 +2,10 @@
   import { onMount } from 'svelte';
   import { goto } from '@sapper/app';
   import { user, server, select } from '../store.js'
+  import { createEventDispatcher } from 'svelte';
   import { getSanitizingConverter } from 'pagedown';
 
+  const dispatch = createEventDispatcher();
   var converter = getSanitizingConverter();
 
   export let event;
@@ -18,6 +20,13 @@
 		select.set(text);
     goto("/view");
 	}
+
+  const showNote = async () => {
+      dispatch('message', {
+        action: 'showNote',
+        id: event.eventId
+      });
+  }
 
   function toDate(ldt) {
 		if (ldt) {
@@ -49,6 +58,25 @@
     let rawMarkup = converter.makeHtml(rawText);
     return rawMarkup.replace(/^(?:<p>)?(.*?)(?:<\/p>)?$/, "$1")
   }
+
+  function jsDate(ldt) {
+    let date = new Date(ldt[0],ldt[1],ldt[2]);
+    date.setHours(ldt[3]);
+    date.setMinutes(ldt[4]);
+    return date;
+  }
+
+  function inTheFuture(event) {
+    let now = new Date();
+    let eventDate = jsDate(event.eventDate);
+    let eventEnd = eventDate;
+    let hours = Math.floor(event.duration);
+    eventEnd.setHours(eventEnd.getHours() + hours);
+    if (hours != event.duration) {
+      eventEnd.setMinutes(eventEnd.getMinutes() + 30);
+    }
+    return eventEnd > now;
+  }
 </script>
 
 {#if header}
@@ -62,10 +90,19 @@
 {:else}
   <div class=bag-fields>
     <div class="bag-id clickable" on:click={view.bind()}>{event.eventId}</div>
-    <div class=bag-date>{toDateTime(event.eventDate)}</div>
-    <div class=bag-presenter>{event.presenter.name}</div>
-    <div class=bag-title>
+    {#if inTheFuture(event)}
+      <div class="bag-date future">{toDateTime(event.eventDate)}</div>
+    {:else}
+      <div class="bag-date">{toDateTime(event.eventDate)}</div>
+    {/if}
+    <div class="bag-presenter">{event.presenter.name}</div>
+    <div class="bag-title">
       {@html convert(event.title)}
+      {#if event.notes}
+        <div class="clickable finished_icon" on:click={showNote.bind()}>
+          <img src="/icons8-realtime-16.png" alt="Note">
+        </div>
+      {/if}
     </div>
   </div>
 {/if}
@@ -78,6 +115,11 @@
 .clickable {
   color: #3968b3;
   cursor: pointer;
+}
+
+.finished_icon {
+  margin-left: 10px;
+  display: inline;
 }
 
 .bag-fields {
@@ -102,6 +144,10 @@
   background-clip:content-box;
 }
 
+.future {
+  color: darkGreen;
+}
+
 .bag-presenter {
   width: 20%;
   height: auto;
@@ -117,5 +163,6 @@
   box-sizing: border-box;
   background-clip:content-box;
   text-align: top;
+  display: inline;
 }
 </style>

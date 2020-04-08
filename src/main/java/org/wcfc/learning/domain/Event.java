@@ -31,6 +31,7 @@ public class Event {
 	@JsonProperty private Date createdDate = new Date();
 	@JsonProperty private LocalDateTime eventDate;
 	@JsonProperty private String payment;
+	@JsonProperty private String notes = null;
 	
 	public static String ID_KEY = "event";
 
@@ -121,6 +122,14 @@ public class Event {
 		this.payment = payment;
 	}
 
+	public String getNotes() {
+		return notes;
+	}
+
+	public void setNotes(String notes) {
+		this.notes = notes;
+	}
+
 	/*
 	 * Database Management Functionality
 	 */
@@ -139,6 +148,10 @@ public class Event {
 		return questionDao.getAllEvents();
 	}
 
+	public static List<Event> getAllEventsReverse() {
+		EventDAO questionDao = (EventDAO) Persistence.instance().get(Event.class);
+		return questionDao.getAllEventsReverse();
+	}
 
 	public static List<Event> getEventsLimited(int skip, int count) {
 		EventDAO questionDao = (EventDAO) Persistence.instance().get(Event.class);

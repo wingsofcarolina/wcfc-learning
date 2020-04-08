@@ -3,20 +3,27 @@
 	import { goto } from '@sapper/app';
 	import { notifier } from '@beyonk/svelte-notifications'
 	import { version, lastCheck, allowReload, user, server, select, ideaId } from '../store.js'
+	import anchorme from 'anchorme';
 	import { getSanitizingConverter } from 'pagedown';
 	import Event from '../components/Event.svelte'
+	import EventNote from '../components/EventNote.svelte'
 
 	let serverVersion = 'N/A';
 	if ($allowReload == null) {
 		allowReload.set(true);
 	}
 
+	var converter = getSanitizingConverter();
+
 	var data = null;
 	let id = null;
 	var show = false;
-	var converter = getSanitizingConverter();
 	let formatted = '';
 	let imageFile = null;
+
+	let target = null;
+	let targetId = null;
+	let targetNotes = null;
 
 	// When this page is mounted set the global server
 	// value, get a event, and then also get the
@@ -90,6 +97,25 @@
     }
   }
 
+	const getEvent = async () => {
+    var url;
+    url = $server + '/api/event/' + targetId;
+    const response = await fetch( url, {
+      method: "get",
+      withCredentials: true,
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      }
+    });
+    if ( ! response.ok) {
+      notifier.danger('Fetch of selected event failed');
+    } else {
+      target = await response.json();
+			targetNotes = anchorme(convert(target.notes));
+    }
+  }
+
 	function noButton() {
 		var el = document.getElementById("reload_dialog");
 		if (el) el.style.visibility = "hidden";
@@ -105,10 +131,30 @@
 		location.reload(true);
 	}
 
+	function dismissButton() {
+		var el = document.getElementById("note_dialog");
+		if (el) el.style.visibility = "hidden";
+	}
+
 	function reload_dialog() {
 		var el = document.getElementById("reload_dialog");
 		if (el) el.style.visibility = "visible";
 	}
+
+	async function handleIdeaEvent(event) {
+    let action = event.detail.action;
+    targetId = event.detail.id;
+    if (targetId != null && action == 'showNote') {
+      await getEvent();
+  		var el = document.getElementById("note_dialog");
+  		if (el) el.style.visibility = "visible";
+    }
+	}
+
+	function convert(rawText) {
+    let rawMarkup = converter.makeHtml(rawText);
+    return rawMarkup.replace(/^(?:<p>)?(.*?)(?:<\/p>)?$/, "$1")
+  }
 </script>
 
 <svelte:head>
@@ -122,7 +168,7 @@
 	<div class=events>
 		<Event header />
 		{#each data as event }
-			<Event event={event} />
+			<Event event={event} on:message={handleIdeaEvent} />
 		{/each}
 	</div>
 	{/if}
@@ -134,6 +180,14 @@
 			<button class=dialog-button on:click={noButton.bind()}>No</button>
 			<button class=dialog-button on:click={yesButton.bind()}>Yes</button>
 	  </div>
+	</div>
+
+	<div id="note_dialog" class="dialog">
+		<div>
+			<p>These are the finalization notes for event {targetId}.</p>
+			<EventNote id={targetId} notes={targetNotes} />
+			<button class=dialog-button on:click={dismissButton.bind()}>Dismiss</button>
+		</div>
 	</div>
 </div>
 

@@ -30,6 +30,8 @@ Some icons have been provided by Icon8. They include the following icons :
 		icon by <a target="_blank" href="https://icons8.com">Icons8</a>
 <li><a target="_blank" href="https://icons8.com/icons/set/help">Help icon</a>
 		icon by <a target="_blank" href="https://icons8.com">Icons8</a>
+<li><a target="_blank" href="https://icons8.com/icons/set/realtime-protection">Realtime icon</a>
+		icon by <a target="_blank" href="https://icons8.com">Icons8</a>
 </ul>
 
 <hr> <p><strong>If you have a question you've been asked, and don't see it here,
@@ -38,6 +40,11 @@ so it can be included in this question set!</strong></p>
 
 <hr>
 <h2>Change Log</h2>
+<h3>Changes in 1.2.2</h3>
+<ul>
+<li>Provide some context help on data entry fields</li>
+</ul>
+
 <h3>Changes in 1.2.1</h3>
 <ul>
 <li>Add pointer cursor to thumbs-up icon</li>

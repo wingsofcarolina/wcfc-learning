@@ -6,6 +6,7 @@ import java.net.URL;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -84,7 +85,7 @@ public class EventResource {
 	@Path("all")
 	@Produces("application/json")
 	public Response events() {
-		List<Event> events = Event.getAllEvents();
+		List<Event> events = Event.getAllEventsReverse();
 		
 		return Response.ok().entity(events).build();
 	}
@@ -118,13 +119,17 @@ public class EventResource {
 		String join = request.get("join");
 		String payment = request.get("payment");
 
-		LocalDateTime dateTime = LocalDateTime.parse(eventDate + " " + eventTime, formatter);
-
-		Event event = new Event(user, title, description, dateTime, duration, join, payment);
-		event.save();
-		
-		Slack.instance().sendMessage("Event ID " + event.getEventId() + " added by " + user.getEmail());
-		return Response.ok().entity(event).build();
+		try {
+			LocalDateTime dateTime = LocalDateTime.parse(eventDate + " " + eventTime, formatter);
+	
+			Event event = new Event(user, title, description, dateTime, duration, join, payment);
+			event.save();
+			
+			Slack.instance().sendMessage("Event ID " + event.getEventId() + " added by " + user.getEmail());
+			return Response.ok().entity(event).build();
+		} catch (DateTimeParseException ex) {
+			return Response.status(402).build();
+		}
 	}
 	
 	@POST
@@ -159,6 +164,31 @@ public class EventResource {
 			Slack.instance().sendMessage("Event ID " + event.getEventId() + " updated by " + user.getEmail());
 		} else {
 			Slack.instance().sendMessage("Updating of event ID " + event.getEventId() + " by " + user.getEmail() + " DENIED, no permission!");
+		}
+
+		return Response.ok().entity(event).build();
+	}
+	
+	@POST
+	@Path("notes/{id}")
+	@Consumes(MediaType.APPLICATION_JSON)
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response updateEventNotes(@CookieParam("wcfc.learning.token") Cookie cookie,
+			@PathParam("id") Long id,
+			Map<String, String> request) throws AuthenticationException {
+		Jws<Claims> claims = AuthUtils.instance().validateCookie(cookie);
+
+		User user = User.getWithClaims(claims);
+		Event event = Event.getByEventId(id);
+		if (user.isAdmin() || user.equals(event.getPresenter())) {
+			String notes = StringEscapeUtils.escapeHtml4(request.get("notes"));
+	
+			event.setNotes(notes);
+			event.save();
+			
+			Slack.instance().sendMessage("Event ID " + event.getEventId() + " notes updated by " + user.getEmail());
+		} else {
+			Slack.instance().sendMessage("Updating of event ID notes " + event.getEventId() + " by " + user.getEmail() + " DENIED, no permission!");
 		}
 
 		return Response.ok().entity(event).build();

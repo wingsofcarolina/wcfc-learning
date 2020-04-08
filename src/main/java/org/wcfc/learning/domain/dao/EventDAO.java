@@ -27,7 +27,11 @@ public class EventDAO extends BasicDAO<Event, ObjectId> {
 		return result;
 	}
 	
-
+	public List<Event> getAllEventsReverse() {
+		List<Event> result = getDatastore().find(Event.class).order("-eventDate").asList();
+		return result;
+	}
+	
 	public List<Event> getEventsLimited(int skip, int count) {
 		List<Event> result = getDatastore().find(Event.class).order("eventId").asList(new FindOptions().skip(skip).limit(10));
 		return result;
