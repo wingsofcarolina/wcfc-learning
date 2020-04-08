@@ -27,6 +27,7 @@
 		getVersion();
 		getEvents();
 		getUser();
+		select.set(null);
 	});
 
 	const getVersion = async () => {
