@@ -1,6 +1,16 @@
 <script>
-import { version } from '../store.js'
+	import { onMount } from 'svelte';
+	import { goto } from '@sapper/app';
+	import { version, server, requestReload } from '../store.js'
 
+	onMount(function() {
+		// See if someone hit the reload button on the browser
+		if ($server == null) {
+			// Request a reload the application from the server!
+			requestReload.set(true);
+			goto('/');
+		}
+	});
 </script>
 
 <svelte:head>
@@ -14,9 +24,6 @@ members of the WCFC community (primarily instructors) to communicate details of
 online events they are hosting. This system was created in the wake of the 2019/2020
 COVID-19 pandemic to support continuing training while flight operations at the
 club have been shut down. </p>
-
-<p> If you see an error (typo, wrong or incomplete answer, etc.) click on the
-question ID number to send feedback. All constructive feedback is welcome. </p>
 
 <p> This tool is built using the <i>Svelte</i> JavaScript framework. The
 back-end is  built using the Java <i>DropWizard</i> restful server framework.
@@ -32,6 +39,8 @@ Some icons have been provided by Icon8. They include the following icons :
 		icon by <a target="_blank" href="https://icons8.com">Icons8</a>
 <li><a target="_blank" href="https://icons8.com/icons/set/realtime-protection">Realtime icon</a>
 		icon by <a target="_blank" href="https://icons8.com">Icons8</a>
+<li><a target="_blank" href="https://icons8.com/icons/set/refresh">Refresh icon</a>
+		icon by <a target="_blank" href="https://icons8.com">Icons8</a>
 </ul>
 
 <hr> <p><strong>If you have problems with the system, or suggestions for new
@@ -40,6 +49,15 @@ so your input can be considered.</strong></p>
 
 <hr>
 <h2>Change Log</h2>
+
+<h3>Changes in 1.2.5</h3>
+<ul>
+<li>Removed the someone-voted Slack notifications</li>
+<li>Changed some language on the home/index page</li>
+<li>Changed some language in the border section of the page</li>
+<li>Perform app version check on Ideas page, and offer to reload</li>
+<li>Catch the browser reload button and do-the-right-thing</li>
+</ul>
 
 <h3>Changes in 1.2.4</h3>
 <ul>
@@ -52,6 +70,7 @@ so your input can be considered.</strong></p>
 <ul>
 <li>Fix an "off by one" error in a date conversion</li>
 </ul>
+
 <h3>Changes in 1.2.2</h3>
 <ul>
 <li>Tooltip context help has been added to some fields</li>
