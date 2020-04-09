@@ -2,11 +2,10 @@
   import { onMount } from 'svelte';
   import { goto } from '@sapper/app';
   import { user, server, select, ideaId } from '../store.js'
+  import { convert } from '../common.js'
   import { createEventDispatcher } from 'svelte';
-  import { getSanitizingConverter } from 'pagedown';
 
 	const dispatch = createEventDispatcher();
-  var converter = getSanitizingConverter();
 
   export let idea;
   export let header = false;
@@ -28,10 +27,6 @@
       });
   }
 
-  function convert(rawText) {
-    let rawMarkup = converter.makeHtml(rawText);
-    return rawMarkup.replace(/^(?:<p>)?(.*?)(?:<\/p>)?$/, "$1")
-  }
 </script>
 
 {#if header}

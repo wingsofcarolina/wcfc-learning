@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { goto } from '@sapper/app';
   import { notifier } from '@beyonk/svelte-notifications'
-  import { user, server, select } from '../store.js'
+  import { user, server, select, requestReload } from '../store.js'
   import Event from '../components/Event.svelte'
 
   let elm;
@@ -11,6 +11,19 @@
   let data = null;
   let titles = true;
   let descriptions = false;
+
+  onMount(function() {
+    // See if someone hit the reload button on the browser
+    if ($server == null) {
+      // Request a reload the application from the server!
+      requestReload.set(true);
+      goto('/');
+    }
+
+    getUser();
+    select.set(null);
+    focus();
+  });
 
   const focus = async () => {
     window.setTimeout(function ()
@@ -30,12 +43,6 @@
       user.set(null);
     }
 	}
-
-  onMount(function() {
-    getUser();
-    select.set(null);
-    focus();
-  });
 
   const searchEvents = async () => {
     var json = JSON.stringify({

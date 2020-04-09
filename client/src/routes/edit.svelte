@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { goto } from '@sapper/app';
-  import { user, server, select, ideaId } from '../store.js'
+  import { user, server, select, ideaId, requestReload } from '../store.js'
   import { notifier } from '@beyonk/svelte-notifications'
   import Textfield from '../components/Textfield.svelte'
   import Textarea from '../components/Textarea.svelte'
@@ -28,6 +28,14 @@
   ];
 
   onMount(function() {
+    console.log('Checking for reload button .....');
+    // See if someone hit the reload button on the browser
+    if ($server == null) {
+      // Request a reload the application from the server!
+      requestReload.set(true);
+      goto('/');
+    }
+
     getUser();
     if ($select != null) {
       id = $select;

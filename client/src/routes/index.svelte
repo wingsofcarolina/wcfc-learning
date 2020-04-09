@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte'
 	import { goto } from '@sapper/app'
 	import { notifier } from '@beyonk/svelte-notifications'
-	import { checkCommon } from '../common.js'
+	import { convert, inTheFuture } from '../common.js'
 	import { version, lastCheck, allowReload, requestReload, user, server, select, ideaId } from '../store.js'
 	import anchorme from 'anchorme'
 	import { getSanitizingConverter } from 'pagedown'
@@ -45,7 +45,6 @@
 		getEvents();
 		getUser();
 		select.set(null);
-		checkCommon();
 	});
 
 	const getVersion = async () => {
@@ -161,30 +160,6 @@
   		if (el) el.style.visibility = "visible";
     }
 	}
-
-	function convert(rawText) {
-    let rawMarkup = converter.makeHtml(rawText);
-    return rawMarkup.replace(/^(?:<p>)?(.*?)(?:<\/p>)?$/, "$1")
-  }
-
-	function jsDate(ldt) {
-    let date = new Date(ldt[0],ldt[1]-1,ldt[2]);
-    date.setHours(ldt[3]);
-    date.setMinutes(ldt[4]);
-    return date;
-  }
-
-  function inTheFuture(event) {
-    let now = new Date();
-    let eventDate = jsDate(event.eventDate);
-    let eventEnd = eventDate;
-    let hours = Math.floor(event.duration);
-    eventEnd.setHours(eventEnd.getHours() + hours);
-    if (hours != event.duration) {
-      eventEnd.setMinutes(eventEnd.getMinutes() + 30);
-    }
-    return eventEnd > now;
-  }
 </script>
 
 <svelte:head>
@@ -267,7 +242,7 @@
 
 	.dialog {
 		visibility: hidden;
-		position: absolute;
+		position: fixed;
 		left: 0;
 		top: 0;
 		width: 100%;

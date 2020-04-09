@@ -31,6 +31,13 @@
   }
 
   onMount(function() {
+    // See if someone hit the reload button on the browser
+    if ($server == null) {
+      // Request a reload the application from the server!
+      requestReload.set(true);
+      goto('/');
+    }
+
     checkVersion();
     getIdeas();
     focus();
@@ -340,7 +347,7 @@
 
 .dialog {
   visibility: hidden;
-  position: absolute;
+  position: fixed;
   left: 0;
   top: 0;
   width: 100%;
