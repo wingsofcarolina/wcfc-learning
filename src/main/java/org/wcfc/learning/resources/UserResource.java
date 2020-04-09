@@ -182,7 +182,7 @@ public class UserResource {
 	@POST
 	@Path("approve")
 	@Produces(MediaType.APPLICATION_JSON)
-	public Response approve(@CookieParam("wcfc.learning.token") Cookie cookie,
+	public Response approveUserRegistration(@CookieParam("wcfc.learning.token") Cookie cookie,
 			Map<String, String> request) throws Exception {
 
 		User requester = AuthUtils.getUserFromCookie(cookie);
@@ -216,6 +216,54 @@ public class UserResource {
 		
 				mailer.sendMail(email);
 				Slack.instance().sendMessage("Approval email sent for : " + user.getName() + " (" + user.getEmail() + ")");
+
+				return Response.ok().build();
+			} else {
+				return Response.status(404).build();
+			}
+		} else {
+			// You aren't admin, so you can't do this
+			return Response.status(403).build();
+		}
+	}
+	
+	@POST
+	@Path("deny")
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response denyUserRegistration(@CookieParam("wcfc.learning.token") Cookie cookie,
+			Map<String, String> request) throws Exception {
+
+		User requester = AuthUtils.getUserFromCookie(cookie);
+		if (requester.isAdmin()) {
+			String userId = request.get("userId");
+			if (userId.isEmpty()) {
+				return new Response404().build();
+			}
+
+			User user = User.getByUserId(userId);
+			
+			if (user != null) {
+				Email email = EmailBuilder.startingBlank()
+				        .to(user.getName(), user.getEmail())
+				        .from("Dwight Frye", "dfrye@planez.co")
+				        .withReplyTo("Dwight Frye", "dfrye@planez.co")
+				        .withSubject("WCFC Learning System Decline")
+				        .withHTMLText("<b>You have been declined access to the WCFC Learning service!</b>\n" +
+		    			  "<p>Registration to the Learning Center is required <em>only for those who intend to present events</em>, and not the general club member.</p>" +
+		    			  "<p>If you feel your request has been declined in error (which is possible, as we try as best we can to ascertain people's intentions,<br>\n" +
+		    			  "but do not claim to be perfect in this regard), contact <a href=mailto:dfrye@planez.co>Dwight Frye</a> for assistance.<p>\n" +
+		    			  "<b>Thanks for your interest!</b><p>\n"
+		    			  )
+				        .withPlainText("Please view this email in a modern email client!")
+				        .withHeader("X-Priority", 5)
+				        .buildEmail();
+		
+				mailer.sendMail(email);
+				
+				// Remove the user from the system
+				user.delete();
+				
+				Slack.instance().sendMessage("Denial email sent for : " + user.getName() + " (" + user.getEmail() + ")");
 
 				return Response.ok().build();
 			} else {

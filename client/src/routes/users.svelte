@@ -6,7 +6,7 @@
   import Separator from '../components/Separator.svelte'
   import User from '../components/User.svelte'
 
-  let data = null;
+  $: data = null;
   let email = null;
   let targetId = null;
 
@@ -57,11 +57,17 @@
     }
   }
 
-  const approveRegistration = async () => {
+  function approveRegistration() {
+    sendApproveOrDeny('approve');
+  }
+  function denyRegistration() {
+    sendApproveOrDeny('deny');
+  }
+  const sendApproveOrDeny = async (action) => {
     var json = JSON.stringify({
       userId: targetId
     });
-    const response = await fetch( $server + '/api/user/approve', {
+    const response = await fetch( $server + '/api/user/' + action, {
       method: "post",
       withCredentials: true,
       headers: {
@@ -72,10 +78,19 @@
       body: json
     });
     if ( ! response.ok) {
-      notifier.warning('Registration approval for user failed.');
+      if (action == "approve") {
+        notifier.danger('Registration approval for user failed.');
+      } else {
+        notifier.danger('Registration denial for user failed.');
+      }
     } else {
-      notifier.success('Registration approval for user succeeded.');
+      if (action == "approve") {
+        notifier.success('Registration approval for user succeeded.');
+      } else {
+        notifier.success('Registration denial for user succeeded.');
+      }
     }
+    getUsers();
   }
 
   function yesResponse() {
@@ -93,9 +108,12 @@
       email = event.detail.email;
       var el = document.getElementById("dialog");
   		if (el) el.style.visibility = "visible";
-    } else if (action == 'approval') {
+    } else if (action == 'approve') {
       targetId = event.detail.id;
       approveRegistration();
+    } else if (action == 'deny') {
+      targetId = event.detail.id;
+      denyRegistration();
     }
 	}
 

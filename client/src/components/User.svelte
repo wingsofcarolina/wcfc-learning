@@ -21,7 +21,13 @@
 
   function doApprove(message) {
     dispatch('message', {
-      action: 'approval',
+      action: 'approve',
+      id: entity.userId
+    });
+  }
+  function doDeny(message) {
+    dispatch('message', {
+      action: 'deny',
       id: entity.userId
     });
   }
@@ -52,7 +58,11 @@
     {#if entity.validated}
       <div class=bag-created>{toDate(entity.created)}</div>
     {:else}
-      <div class="bag-created clickable approve" on:click={doApprove.bind()}>Approve</div>
+      <div class="bag-created">
+        <div class="clickable approve" on:click={doApprove.bind()}>Approve</div>
+        &nbsp;/&nbsp;
+        <div class="clickable approve" on:click={doDeny.bind()}>Deny</div>
+      </div>
     {/if}
     <div class=bag-admin>{entity.admin}</div>
   </div>
@@ -108,5 +118,6 @@
 
 .approve {
   color: #c21929;
+  display:inline;
 }
 </style>
