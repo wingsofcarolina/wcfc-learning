@@ -158,8 +158,6 @@ public class IdeaResource {
 			idea = Idea.getByIdeaId(ideaId);
 			idea.incrementVote();
 			idea.save();
-
-			Slack.instance().sendMessage("Idea ID " + idea.getIdeaId() + " upvoted by " + user.getEmail());
 		}
 
 		return Response.ok().entity(idea).cookie(AuthUtils.instance().generateCookie(user)).build();

@@ -1,10 +1,11 @@
 <script>
-	import { onMount } from 'svelte';
-	import { goto } from '@sapper/app';
+	import { onMount } from 'svelte'
+	import { goto } from '@sapper/app'
 	import { notifier } from '@beyonk/svelte-notifications'
-	import { version, lastCheck, allowReload, user, server, select, ideaId } from '../store.js'
-	import anchorme from 'anchorme';
-	import { getSanitizingConverter } from 'pagedown';
+	import { checkCommon } from '../common.js'
+	import { version, lastCheck, allowReload, requestReload, user, server, select, ideaId } from '../store.js'
+	import anchorme from 'anchorme'
+	import { getSanitizingConverter } from 'pagedown'
 	import Event from '../components/Event.svelte'
 	import EventNote from '../components/EventNote.svelte'
 
@@ -12,10 +13,14 @@
 	if ($allowReload == null) {
 		allowReload.set(true);
 	}
+	if ($requestReload == null) {
+		requestReload.set(false);
+	}
 
 	var converter = getSanitizingConverter();
 
-	var data = null;
+	$: data = null;
+
 	let id = null;
 	var show = false;
 	let formatted = '';
@@ -30,11 +35,17 @@
 	// currently active user (or "Anonymous" if nobody
 	// is logged in).
 	onMount(async () => {
+		if ($requestReload == true) {
+			// Reload the application from the server!
+			location.reload(true);
+		}
+
 		server.set(''); // http://localhost:9321
 		getVersion();
 		getEvents();
 		getUser();
 		select.set(null);
+		checkCommon();
 	});
 
 	const getVersion = async () => {
@@ -180,7 +191,12 @@
 	<title>WCFC Events</title>
 </svelte:head>
 
-<h1>Scheduled Events</h1>
+<div class=heading1>
+	<div class=heading_text>Upcoming Events</div>
+	<div class=refresh_button on:click={getEvents.bind()}>
+		<img alt=Refresh src=icons8-refresh-24.png>
+	</div>
+</div>
 
 <div class="presentation">
 	{#if data}
@@ -233,10 +249,22 @@
 	}
 
 	@media (min-width: 480px) {
-		h1 {
-			font-size: 2em;
-		}
 	}
+
+	.heading_text {
+		font-size: 2em;
+		margin: 0 0 0.5em 0;
+		font-weight: 400;
+		line-height: 1.2;
+		display: inline;
+	}
+	.refresh_button {
+		cursor: pointer;
+		display: inline;
+		float: right;
+		vertical-align: bottom;
+	}
+
 	.dialog {
 		visibility: hidden;
 		position: absolute;
@@ -267,7 +295,7 @@
 		-webkit-transform: translate(-50%, -50%);
 	}
 	.dialog-button {
-	  margin-left: 5px;
-	  margin-right: 5px;
+	  margin-left: 10px;
+	  margin-right: 10px;
 	}
 </style>

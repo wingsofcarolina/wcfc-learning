@@ -121,7 +121,8 @@
   <Separator/>
 
   <h2>Register</h2>
-
+  <p> Register with the system <em>ONLY if you intend to present</em> content
+  to the members. Normal use of the system does not regire a login! </p>
   <Textfield label="Full Name" width=100px bind:value={name}/>
   <p></p>
   <Textfield label="Email" width=100px bind:value={remail}/>

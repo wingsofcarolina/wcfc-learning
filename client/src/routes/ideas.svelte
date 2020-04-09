@@ -2,10 +2,15 @@
   import { onMount } from 'svelte';
   import { goto } from '@sapper/app';
   import { notifier } from '@beyonk/svelte-notifications'
-  import { user, server, select, ideaId } from '../store.js'
+  import { version, lastCheck, allowReload, requestReload, user, server, select, ideaId } from '../store.js'
   import Separator from '../components/Separator.svelte'
   import Idea from '../components/Idea.svelte'
   import DialogTextarea from '../components/DialogTextarea.svelte'
+
+  let serverVersion = 'N/A';
+	if ($allowReload == null) {
+		allowReload.set(true);
+	}
 
   let elm;
   let val;
@@ -26,9 +31,32 @@
   }
 
   onMount(function() {
+    checkVersion();
     getIdeas();
     focus();
   });
+
+  const checkVersion = async () => {
+		// Retrieve the version from the server
+		const response = await fetch( $server + '/api/version', {
+			withCredentials: true
+		});
+		if (response.ok) {
+			const json = await response.json();
+			serverVersion = json.version;
+		}
+
+		if ($version != serverVersion) {
+			console.log('IDEA : New version available : ', serverVersion);
+			console.log('IDEA : Do we allow reloading : ', $allowReload);
+			if ($allowReload || serverVersion != $lastCheck) {
+				reload_dialog();
+			} else {
+				console.log('Reloading suppressed ....');
+			}
+		}
+		lastCheck.set(serverVersion);
+	}
 
   const getIdeas = async () => {
     var url;
@@ -171,7 +199,7 @@
 	}
 
 	function closeDialog() {
-		var el = document.getElementById("dialog");
+		var el = document.getElementById("modify_dialog");
 		if (el) el.style.visibility = "hidden";
 	}
   // Dialog support (end)
@@ -181,11 +209,32 @@
     targetId = event.detail.id;
     if (action == 'select') {
       getIdea();
-  		var el = document.getElementById("dialog");
+  		var el = document.getElementById("modify_dialog");
   		if (el) el.style.visibility = "visible";
     } else if (action == 'vote') {
       voteForIdea();
     }
+	}
+
+  function reload_dialog() {
+		var el = document.getElementById("reload_dialog");
+		if (el) el.style.visibility = "visible";
+	}
+
+  function noButton() {
+		var el = document.getElementById("reload_dialog");
+		if (el) el.style.visibility = "hidden";
+		allowReload.set(false);
+		console.log('Suppressing reload, allowReload = ', $allowReload);
+	}
+
+	function yesButton() {
+		var el = document.getElementById("reload_dialog");
+		if (el) el.style.visibility = "hidden";
+
+		// Request a reload the application from the server!
+    requestReload.set(true);
+    goto('/');
 	}
 </script>
 
@@ -193,7 +242,12 @@
 	<title>Ideas</title>
 </svelte:head>
 
-<h1>Ideas</h1>
+<div class=heading1>
+	<div class=heading_text>Ideas</div>
+	<div class=refresh_button on:click={getIdeas.bind()}>
+		<img alt=Refresh src=icons8-refresh-24.png>
+	</div>
+</div>
 
 {#if $user && $user.anonymous != true}
 <p> Enter a new idea to add to the idea "parking lot" page. To either create a new
@@ -222,7 +276,7 @@
 </div>
 {/if}
 
-<div id="dialog">
+<div id="modify_dialog" class="dialog">
   <div>
     <p>Make changes to an idea, it's notes, convert it to an idea,
        or delete the idea?</p>
@@ -235,6 +289,15 @@
     <button class=dialogButton on:click={convertButton.bind()}>Convert</button>
     &nbsp;&nbsp;
     <button class=dialogButton on:click={deleteButton.bind()}>Delete</button>
+  </div>
+</div>
+
+<div id="reload_dialog" class="dialog">
+  <div>
+    <p>A new version ({serverVersion}) of the server has been detected.</p>
+    <p>Do you want to force the reload of your browser?.</p>
+    <button class=dialog-button on:click={noButton.bind()}>No</button>
+    <button class=dialog-button on:click={yesButton.bind()}>Yes</button>
   </div>
 </div>
 
@@ -261,13 +324,23 @@
   border: 1px solid #888888;
 }
 
-.dialogButton {
-  padding-right: 10px;
-  padding-left: 10px;
+.heading_text {
+  font-size: 2em;
+  margin: 0 0 0.5em 0;
+  font-weight: 400;
+  line-height: 1.2;
+  display: inline;
 }
-#dialog {
+.refresh_button {
+  cursor: pointer;
+  display: inline;
+  float: right;
+  vertical-align: bottom;
+}
+
+.dialog {
   visibility: hidden;
-  position: fixed;
+  position: absolute;
   left: 0;
   top: 0;
   width: 100%;
@@ -275,7 +348,7 @@
   text-align: center;
   z-index: 1000;
 }
-#dialog div {
+.dialog div {
   margin: 100px auto;
   background-color: #f2f2f2;
   border-radius: 10px;
@@ -293,6 +366,10 @@
   transform: translate(-50%, -50%);
   -ms-transform: translate(-50%, -50%);
   -webkit-transform: translate(-50%, -50%);
+}
+.dialog-button {
+  margin-left: 10px;
+  margin-right: 10px;
 }
 
 /* Tooltip container */
