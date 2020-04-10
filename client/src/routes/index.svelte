@@ -167,7 +167,7 @@
 </svelte:head>
 
 <div class=heading1>
-	<div class=heading_text>Upcoming Events</div>
+	<div class=h1_text>Upcoming Events</div>
 	<div class=refresh_button on:click={getEvents.bind()}>
 		<img alt=Refresh src=icons8-refresh-24.png>
 	</div>
@@ -184,7 +184,10 @@
 		{/each}
 	</div>
 
-	<h2>Past Events</h2>
+	<div class=heading2>
+		<div class=h2_text>Past Events</div>
+	</div>
+
 	<div class=events>
 		<Event header />
 		{#each data as event }
@@ -215,10 +218,6 @@
 </div>
 
 <style>
-	h2 {
-		margin-top: 20px;
-	}
-
 	button {
 		text-align: center;
 	}
@@ -226,12 +225,22 @@
 	@media (min-width: 480px) {
 	}
 
-	.heading_text {
+	.h1_text {
 		font-size: 2em;
 		margin: 0 0 0.5em 0;
 		font-weight: 400;
 		line-height: 1.2;
 		display: inline;
+	}
+	.h2_text {
+		font-size: 1.5em;
+		margin: 0 0 0.5em 0;
+		font-weight: 400;
+		line-height: 1.2;
+		display: inline;
+	}
+	.heading2 {
+		margin-top: 50px;
 	}
 	.refresh_button {
 		cursor: pointer;
