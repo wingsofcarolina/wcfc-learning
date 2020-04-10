@@ -50,6 +50,13 @@ so your input can be considered.</strong></p>
 <hr>
 <h2>Change Log</h2>
 
+<h3>Changes in 1.2.6</h3>
+<ul>
+<li>Improve spacing on home/index page when no events scheduled</li>
+<li>Modify the approve/decline registration process</li>
+<li>Remove extra &lt;style&gt; section from template, fixing bad CSS</li>
+</ul>
+
 <h3>Changes in 1.2.5</h3>
 <ul>
 <li>Removed the someone-voted Slack notifications</li>
