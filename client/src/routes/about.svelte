@@ -50,7 +50,7 @@ so your input can be considered.</strong></p>
 <hr>
 <h2>Change Log</h2>
 
-h3>Changes in 1.2.7</h3>
+<h3>Changes in 1.2.7</h3>
 <ul>
 <li>Change how user and presenter are compared</li>
 <li>Further block unvalidated users</li>
