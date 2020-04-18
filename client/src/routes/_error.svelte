@@ -1,8 +1,14 @@
 <script>
+	import { goto } from '@sapper/app';
+	import { requestReload } from '../store.js'
+
 	export let status;
 	export let error;
 
 	const dev = process.env.NODE_ENV === 'development';
+	requestReload.set(true);
+	goto('/');
+
 </script>
 
 <style>

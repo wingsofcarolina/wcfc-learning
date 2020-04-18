@@ -1,17 +1,23 @@
 <script>
   import { onMount } from 'svelte';
   import { goto } from '@sapper/app';
-  import { user, server, select, ideaId, requestReload } from '../store.js'
+  import { toDate, toTime } from '../common.js'
+  import { version, lastCheck, allowReload, user, server, select, ideaId, requestReload } from '../store.js'
   import { notifier } from '@beyonk/svelte-notifications'
   import Textfield from '../components/Textfield.svelte'
   import Textarea from '../components/Textarea.svelte'
+
+  let serverVersion = 'N/A';
+	if ($allowReload == null) {
+		allowReload.set(true);
+	}
 
   let elm;
   let val;
   let id = null;
   let title = null;
   let join = null;
-  let duration = "1.0";
+  let duration = "1.5";
   let description = null;
   let payment = null;
   let eventDate = null;
@@ -28,14 +34,14 @@
   ];
 
   onMount(function() {
-    console.log('Checking for reload button .....');
-    // See if someone hit the reload button on the browser
+    // Try to see if someone hit the reload button on the browser
     if ($server == null) {
       // Request a reload the application from the server!
       requestReload.set(true);
       goto('/');
     }
 
+    checkVersion();
     getUser();
     if ($select != null) {
       id = $select;
@@ -46,6 +52,28 @@
     }
     focus();
   });
+
+  const checkVersion = async () => {
+		// Retrieve the version from the server
+		const response = await fetch( $server + '/api/version', {
+			withCredentials: true
+		});
+		if (response.ok) {
+			const json = await response.json();
+			serverVersion = json.version;
+		}
+
+		if ($version != serverVersion) {
+			console.log('IDEA : New version available : ', serverVersion);
+			console.log('IDEA : Do we allow reloading : ', $allowReload);
+			if ($allowReload || serverVersion != $lastCheck) {
+				reload_dialog();
+			} else {
+				console.log('Reloading suppressed ....');
+			}
+		}
+		lastCheck.set(serverVersion);
+	}
 
   const getUser = async () => {
 	  const response = await fetch( $server + '/api/user/current', {
@@ -212,41 +240,36 @@
 	}
 
 	function closeDialog() {
-		var el = document.getElementById("dialog");
+		var el = document.getElementById("delete_dialog");
 		if (el) el.style.visibility = "hidden";
 	}
 
 	function dialogButton() {
-		var el = document.getElementById("dialog");
+		var el = document.getElementById("delete_dialog");
 		if (el) el.style.visibility = "visible";
 	}
   // Dialog support (end)
 
-  function toDate(ldt) {
-    if (ldt) {
-      return ldt[0] + '-' + zeroPad(ldt[1]) + "-" + zeroPad(ldt[2]);
-    }
-    return null;
-  }
-  function toTime(ldt) {
-    if (ldt) {
-      return zeroPad(ldt[3]) + ':' + zeroPad(ldt[4]);
-    }
-    return null;
-  }
-  function zeroPad(value) {
-    if (value < 10)
-      return '0' + value;
-    else
-      return value;
-  }
-  function toDateTime(ldt) {
-    if (ldt) {
-      return toDate(ldt) + "  " + toTime(ldt);
-    } else {
-      return null;
-    }
-  }
+  function reload_dialog() { 
+		var el = document.getElementById("reload_dialog");
+		if (el) el.style.visibility = "visible";
+	}
+
+  function noButton() {
+		var el = document.getElementById("reload_dialog");
+		if (el) el.style.visibility = "hidden";
+		allowReload.set(false);
+		console.log('Suppressing reload, allowReload = ', $allowReload);
+	}
+
+	function yesButton() {
+		var el = document.getElementById("reload_dialog");
+		if (el) el.style.visibility = "hidden";
+
+		// Request a reload the application from the server!
+    requestReload.set(true);
+    goto('/');
+	}
 </script>
 
 <svelte:head>
@@ -303,11 +326,20 @@ regarding how to pay, thus implying it is a free presentation.</p>
   {/if}
 </div>
 
-<div id="dialog">
+<div id="delete_dialog" class="dialog">
   <div>
     <p>Are you sure you want to delete this event?</p>
     <button class=dialogButton on:click={closeDialog.bind()}>Cancel</button>
     <button class=dialogButton on:click={deleteButton.bind()}>Delete</button>
+  </div>
+</div>
+
+<div id="reload_dialog" class="dialog">
+  <div>
+    <p>A new version ({serverVersion}) of the server has been detected.</p>
+    <p>Do you want to force the reload of your browser?.</p>
+    <button class=dialog-button on:click={noButton.bind()}>No</button>
+    <button class=dialog-button on:click={yesButton.bind()}>Yes</button>
   </div>
 </div>
 
@@ -341,7 +373,7 @@ this message in error. </p>
   padding-right: 10px;
   padding-left: 10px;
 }
-#dialog {
+.dialog {
   visibility: hidden;
   position: fixed;
   left: 0;
@@ -351,7 +383,7 @@ this message in error. </p>
   text-align: center;
   z-index: 1000;
 }
-#dialog div {
+.dialog div {
   margin: 100px auto;
   background-color: #f2f2f2;
   border-radius: 10px;

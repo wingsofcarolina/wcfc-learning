@@ -93,13 +93,17 @@ public class IdeaResource {
 		Jws<Claims> claims = AuthUtils.instance().validateCookie(cookie);
 		User user = User.getWithClaims(claims);
 		
-		String description = request.get("description"); 
-		Idea idea = new Idea(user, StringEscapeUtils.escapeHtml4(description));
-		idea.save();
-		
-		Slack.instance().sendMessage("Idea ID " + idea.getIdeaId() + " added by " + user.getEmail());
-		
-		return Response.ok().entity(idea).build();
+		if (user.isValidated()) {
+			String description = request.get("description"); 
+			Idea idea = new Idea(user, StringEscapeUtils.escapeHtml4(description));
+			idea.save();
+			
+			Slack.instance().sendMessage("Idea ID " + idea.getIdeaId() + " added by " + user.getEmail());
+			
+			return Response.ok().entity(idea).build();
+		} else {
+			return Response.status(403).build();
+		}
 	}
 	
 	@POST

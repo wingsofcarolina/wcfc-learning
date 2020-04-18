@@ -21,17 +21,8 @@
   let update = null;
   let notes = null;
 
-  const focus = async () => {
-    if ($user && $user.anonymous != true) {
-      window.setTimeout(function ()
-      {
-        val.focus();
-      }, 0);
-    }
-  }
-
   onMount(function() {
-    // See if someone hit the reload button on the browser
+    // Try to see if someone hit the reload button on the browser
     if ($server == null) {
       // Request a reload the application from the server!
       requestReload.set(true);
@@ -42,6 +33,15 @@
     getIdeas();
     focus();
   });
+
+  const focus = async () => {
+    if ($user && $user.anonymous != true && $user.validated == true) {
+      window.setTimeout(function ()
+      {
+        val.focus();
+      }, 0);
+    }
+  }
 
   const checkVersion = async () => {
 		// Retrieve the version from the server
@@ -256,7 +256,7 @@
 	</div>
 </div>
 
-{#if $user && $user.anonymous != true}
+{#if $user && $user.anonymous != true && $user.validated == true}
 <p> Enter a new idea to add to the idea "parking lot" page. To either create a new
     event from an existing idea, or to delete an idea, just click on the idea ID.
 </p>

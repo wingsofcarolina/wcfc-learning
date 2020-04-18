@@ -97,24 +97,29 @@ public class UserResource {
 
 		String storedPassword = null;
 		User user = User.getByEmail(email);
-		if (user != null) {
-			storedPassword = user.getPassword();
-		}
-		LOG.debug("Stored Password : {}", storedPassword);
-		try {
-			if (storedPassword == null || !HashUtils.validatePassword(password, storedPassword)) {
-				LOG.info("User not found : {}", email);
-				return new Response404().build();
+		if (user.isValidated()) {
+			if (user != null) {
+				storedPassword = user.getPassword();
 			}
-		} catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
-			e.printStackTrace();
-			return new Response500().build();
+			LOG.debug("Stored Password : {}", storedPassword);
+			try {
+				if (storedPassword == null || !HashUtils.validatePassword(password, storedPassword)) {
+					LOG.info("User not found : {}", email);
+					return new Response404().build();
+				}
+			} catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
+				e.printStackTrace();
+				return new Response500().build();
+			}
+	
+			LOG.info("Logged in  : {}", user);
+			Slack.instance().sendMessage("Logged in  : " + user.getName() + " (" + user.getEmail() + ")");
+	
+			return Response.ok().entity(user).cookie(AuthUtils.instance().generateCookie(user)).build();
+		} else {
+			LOG.info("User found, but not validated yet : {}", email);
+			return Response.status(403).build();
 		}
-
-		LOG.info("Logged in  : {}", user);
-		Slack.instance().sendMessage("Logged in  : " + user.getName() + " (" + user.getEmail() + ")");
-
-		return Response.ok().entity(user).cookie(AuthUtils.instance().generateCookie(user)).build();
 	}
 	
 	@GET

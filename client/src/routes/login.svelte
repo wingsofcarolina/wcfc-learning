@@ -31,7 +31,11 @@
   	  body: json
   	});
     if ( ! response.ok) {
-      notifier.danger('Problem encountered during login.');
+      if (response.status == 403) {
+        notifier.danger('User not yet validated.');
+      } else {
+        notifier.danger('Problem encountered during login.');
+      }
     } else {
       const u = await response.json();
       user.set(u);

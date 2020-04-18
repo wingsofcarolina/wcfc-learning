@@ -39,7 +39,11 @@
 			// Reload the application from the server!
 			location.reload(true);
 		}
-
+		//console.log('Reload Cookie : ', document.cookie.replace(/(?:(?:^|.*;\s*)wcfc.reload.requested\s*\=\s*([^;]*).*$)|^.*$/, "$1"));
+		//if (document.cookie.replace(/(?:(?:^|.*;\s*)wcfc.reload.requested\s*\=\s*([^;]*).*$)|^.*$/, "$1") === "true") {
+		//	notifier.success('Browser reload was requested');
+		//	document.cookie = 'wcfc.reload.requested=puppydog;';
+		//}
 		server.set(''); // http://localhost:9321
 		getVersion();
 		getEvents();
