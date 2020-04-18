@@ -143,7 +143,7 @@ public class EventResource {
 
 		User user = User.getWithClaims(claims);
 		Event event = Event.getByEventId(id);
-		if (user.isAdmin() || user.equals(event.getPresenter())) {
+		if (user.isAdmin() || user.getUserId().equals(event.getPresenter().getUserId())) {
 			String title = StringEscapeUtils.escapeHtml4(request.get("title"));
 			String description = StringEscapeUtils.escapeHtml4(request.get("description")); 
 			String eventDate = request.get("eventDate");
