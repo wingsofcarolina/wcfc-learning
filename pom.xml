@@ -242,8 +242,7 @@
 						<configuration>
 							<tasks>
 								<exec dir="./client" executable="/usr/local/bin/npx">
-									<arg value="sapper" />
-									<arg value="export" />
+									<arg line="sapper export --entry users" />
 								</exec>
 								<delete dir="target/classes/assets" />
 								<copy todir="target/classes/assets">
