@@ -50,6 +50,14 @@ so your input can be considered.</strong></p>
 <hr>
 <h2>Change Log</h2>
 
+<h3>Changes in 2.0</h3>
+<ul>
+<li>Make Google Calendar updates asynchronous to stop blocking UI</li>
+<li>Make singletons for the mailer utility, calendar, and calendar service objects</li>
+<li>Add retries to add/update in Google calendar integration</li>
+<li>With the major change to making the service multi-threaded, bumping the version to 2.0</li>
+</ul>
+
 <h3>Changes in 1.2.9</h3>
 <ul>
 <li>WCFC Google Calendar integration</li>
