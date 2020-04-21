@@ -222,9 +222,9 @@ public class GoogleCalendar {
 		
 		// See if we succeeded in stuffing it into the calendar
 		if (success) {
-			LOG.info("Added new event to calendar : {}", learningEvent);
+			LOG.info("Updated event on calendar : {}", learningEvent);
 		} else {
-			LOG.info("Failed to add new event to calendar : {}", learningEvent);
+			LOG.info("Failed to update event on calendar : {}", learningEvent);
 		}
 		
 		return success;
