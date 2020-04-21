@@ -22,10 +22,9 @@ import org.wcfc.learning.resources.Slack;
 @CronTrigger(cron = "0 0/15 * * * ?")
 public class CleanupJob extends Job {
 	private static final Logger LOG = LoggerFactory.getLogger(CleanupJob.class);
-	private static Mailer mailer;
+	private Mailer mailer;
 	
 	public CleanupJob() {
-		LOG.info("Instantiating a new CleanupJob!");
 		mailer = MailerBuilder.withSMTPServerHost("smtp.gmail.com")
 				.withSMTPServerPort(587)
 				.withSMTPServerUsername("dwight@openweave.org")

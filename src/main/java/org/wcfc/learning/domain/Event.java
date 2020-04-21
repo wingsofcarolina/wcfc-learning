@@ -3,6 +3,7 @@ package org.wcfc.learning.domain;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 import org.bson.types.ObjectId;
 import org.mongodb.morphia.annotations.Id;
@@ -32,11 +33,11 @@ public class Event {
 	@JsonProperty private LocalDateTime eventDate;
 	@JsonProperty private String payment;
 	@JsonProperty private String notes = null;
+	@JsonProperty private String uuid;
 	
 	public static String ID_KEY = "event";
 
-	public Event() {
-	}
+	public Event() {}
 
 	public Event(User presenter, String title, String description, LocalDateTime eventDate, Float duration, String join, String payment) {
 		super();
@@ -48,12 +49,27 @@ public class Event {
 		this.join = join;
 		this.payment = payment;
 		this.eventId = Persistence.instance().getID(ID_KEY, 1000);
+		this.uuid = UUID.randomUUID().toString();
 	}
-
+	
 	public Long getEventId() {
+		if (uuid == null) {
+			// TODO : Remove the following 2 lines after the migration has been performed
+			uuid = UUID.randomUUID().toString();
+			this.save();
+		}
 		return eventId;
 	}
 
+	public String getUUID() {
+		if (uuid == null) {
+			// TODO : Remove the following 2 lines after the migration has been performed
+			uuid = UUID.randomUUID().toString();
+			this.save();
+		}
+		return uuid;
+	}
+	
 	public void setEventId(Long eventId) {
 		this.eventId = eventId;
 	}
@@ -128,6 +144,18 @@ public class Event {
 
 	public void setNotes(String notes) {
 		this.notes = notes;
+	}
+
+	@JsonProperty
+	public boolean inTheFuture() {
+		LocalDateTime now = LocalDateTime.now();
+		return eventDate.isAfter(now);
+	}
+	
+	@Override
+	public String toString() {
+		return "Event [eventId=" + eventId + ", presenter=" + presenter.getName() + ", title=" + title + ", eventDate="
+				+ eventDate + ", uuid=" + uuid + "]";
 	}
 
 	/*

@@ -39,5 +39,6 @@ fi
 if [ "$1" == "/bin/bash" ]; then
   exec /bin/sh
 else
+  mv /opt/app/StoredCredential /data/tokens
   exec java ${DEBUG_ARGS} -jar wcfc-learning.jar server configuration.ftl
 fi

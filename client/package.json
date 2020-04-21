@@ -1,6 +1,6 @@
 {
   "name": "Learning",
-  "version": "0.1",
+  "version": "1.2.7",
   "description": "A learning system for the Wings of Carolina flying club.",
   "scripts": {
     "dev": "sapper dev",
@@ -14,8 +14,10 @@
   "dependencies": {
     "compression": "^1.7.1",
     "jsuites": "^2.7.1",
+    "page": "^1.11.5",
     "pagedown": "^1.1.0",
     "polka": "next",
+    "query-string": "^6.12.1",
     "simplepicker": "^2.0.1",
     "sirv": "^0.4.0",
     "svelte-touch-timepicker": "^1.0.0"

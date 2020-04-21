@@ -50,6 +50,16 @@ so your input can be considered.</strong></p>
 <hr>
 <h2>Change Log</h2>
 
+<h3>Changes in 1.2.9</h3>
+<ul>
+<li>WCFC Google Calendar integration</li>
+</ul>
+
+<h3>Changes in 1.2.8</h3>
+<ul>
+<li>This is a database migration only change, adding UUID to events</li>
+</ul>
+
 <h3>Changes in 1.2.7</h3>
 <ul>
 <li>Change how user and presenter are compared</li>

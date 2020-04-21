@@ -3,8 +3,11 @@ package org.wcfc.learning.resources;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
+import java.security.GeneralSecurityException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -43,6 +46,7 @@ import org.slf4j.LoggerFactory;
 import org.wcfc.learning.LearningConfiguration;
 import org.wcfc.learning.authentication.AuthUtils;
 import org.wcfc.learning.authentication.AuthenticationException;
+import org.wcfc.learning.calendar.GoogleCalendar;
 import org.wcfc.learning.domain.Event;
 import org.wcfc.learning.domain.User;
 import org.wcfc.learning.responses.Response404;
@@ -60,10 +64,10 @@ public class EventResource {
 	private static LearningConfiguration config;
 	private SimpleDateFormat dateFormatGmt;
 	private DateTimeFormatter formatter;
-	private Mailer mailer;
-
+	private GoogleCalendar calendar;
+	
 	@SuppressWarnings("static-access")
-	public EventResource(LearningConfiguration config) throws IOException {
+	public EventResource(LearningConfiguration config) throws IOException, GeneralSecurityException {
 		this.config = config;
 		
 		// Get the startup date/time format in GMT
@@ -71,14 +75,14 @@ public class EventResource {
 		dateFormatGmt.setTimeZone(TimeZone.getTimeZone("GMT"));
 		formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 		
-		mailer = MailerBuilder.withSMTPServerHost("smtp.gmail.com")
-				.withSMTPServerPort(587)
-				.withSMTPServerUsername("dwight@openweave.org")
-				.withSMTPServerPassword("qzmuldbftdgxkvbb")
-				.withTransportStrategy(TransportStrategy.SMTP_TLS)
-		        //.withDebugLogging(true)
-				.async()
-		        .buildMailer();
+		// See if we can hook up to a calendar
+		
+		// Initialize the calendar object
+		calendar = new GoogleCalendar(config);
+		calendar.report();
+		if (config.getCalendarSync()) {
+			this.sync();
+		}
 	}
 	
 	@GET
@@ -124,6 +128,16 @@ public class EventResource {
 	
 			Event event = new Event(user, title, description, dateTime, duration, join, payment);
 			event.save();
+
+			// Add to the Google calendar
+			if (config.getCalendarSync()) {
+				if (calendar.addEvent(event) == true) {
+					Slack.instance().sendMessage("Google calendar event for ID " + event.getEventId() + " successfully added");
+				} else {
+					Slack.instance().sendMessage("Google calendar event for ID " + event.getEventId() + " FAILED to add");
+					return Response.status(403).entity(event).build();
+				}
+			}
 			
 			Slack.instance().sendMessage("Event ID " + event.getEventId() + " added by " + user.getEmail());
 			return Response.ok().entity(event).build();
@@ -160,8 +174,18 @@ public class EventResource {
 			event.setEventDate(dateTime);
 			event.setDuration(duration);
 			event.save();
-			
+
 			Slack.instance().sendMessage("Event ID " + event.getEventId() + " updated by " + user.getEmail());
+			
+			// Update the event in the club Google calendar
+			if (config.getCalendarSync()) {
+				if (calendar.updateEvent(event) == true) {
+					Slack.instance().sendMessage("Google calendar event for ID " + event.getEventId() + " successfully updated");
+				} else {
+					Slack.instance().sendMessage("Google calendar event for ID " + event.getEventId() + " FAILED to update");
+					return Response.status(403).entity(event).build();
+				}
+			}
 		} else {
 			Slack.instance().sendMessage("Updating of event ID " + event.getEventId() + " by " + user.getEmail() + " DENIED, no permission!");
 		}
@@ -206,6 +230,11 @@ public class EventResource {
 		
 		Event event = Event.getByEventId(id);
 		event.delete();
+		
+		// Remove event from the Google calendar
+		if (config.getCalendarSync()) {
+			calendar.deleteEvent(event);
+		}
 
 		Slack.instance().sendMessage("Event ID " + event.getEventId() + " deleted by " + user.getEmail());
 
@@ -253,5 +282,27 @@ public class EventResource {
 			return true;
 		}
 		return false;
+	}
+
+	public void sync() throws IOException {
+		List<Event> events = Event.getAllEvents();
+		for (Event event : events) {
+			if (event.inTheFuture()) {
+				if (calendar.missing(event)) {
+					LOG.info("Syncing missing event : {}", event);
+					calendar.addEvent(event);
+				}
+			}
+		}
+	}
+
+	public void clean() throws IOException {
+		List<Event> events = Event.getAllEvents();
+		for (Event event : events) {
+			if ( ! calendar.missing(event)) {
+				System.out.println("Cleaning event : " + event);
+				calendar.deleteEvent(event);
+			}
+		}
 	}
 }

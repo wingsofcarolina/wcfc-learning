@@ -10,6 +10,7 @@ data/
 images/
 target/
 backups/
+tokens/
 /node_modules/
 __sapper__/
 pom.xml.tag

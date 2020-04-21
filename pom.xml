@@ -5,7 +5,7 @@
 
 	<groupId>org.wcfc</groupId>
 	<artifactId>wcfc-learning</artifactId>
-	<version>1.2.7</version>
+	<version>1.2.9</version>
 	<packaging>jar</packaging>
 
 	<name>wcfc-learning</name>
@@ -22,7 +22,8 @@
 		<docker.registry>planez.co:5000</docker.registry>
 		<dockerRegistry>${docker.registry}</dockerRegistry>
 		<dockerTag>${project.version}</dockerTag>
-		<dockerImage>${dockerRegistry}/${project.artifactId}:${project.version}</dockerImage>
+		<dockerImage>${dockerRegistry}/${project.artifactId}:${project.version}
+		</dockerImage>
 		<containerName>wcfc-learning</containerName>
 	</properties>
 
@@ -166,6 +167,30 @@
 			<artifactId>batch-module</artifactId>
 			<version>6.0.3</version>
 		</dependency>
+		<!-- https://mvnrepository.com/artifact/com.google.api-client/google-api-client -->
+		<dependency>
+			<groupId>com.google.api-client</groupId>
+			<artifactId>google-api-client</artifactId>
+			<version>1.30.9</version>
+		</dependency>
+		<!-- https://mvnrepository.com/artifact/com.google.oauth-client/google-oauth-client -->
+		<dependency>
+			<groupId>com.google.oauth-client</groupId>
+			<artifactId>google-oauth-client</artifactId>
+			<version>1.30.6</version>
+		</dependency>
+		<!-- https://mvnrepository.com/artifact/com.google.apis/google-api-services-calendar -->
+		<dependency>
+			<groupId>com.google.apis</groupId>
+			<artifactId>google-api-services-calendar</artifactId>
+			<version>v3-rev411-1.25.0</version>
+		</dependency>
+		<!-- https://mvnrepository.com/artifact/com.google.oauth-client/google-oauth-client-jetty -->
+		<dependency>
+			<groupId>com.google.oauth-client</groupId>
+			<artifactId>google-oauth-client-jetty</artifactId>
+			<version>1.30.6</version>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -242,7 +267,7 @@
 						<configuration>
 							<tasks>
 								<exec dir="./client" executable="/usr/local/bin/npx">
-									<arg line="sapper export --entry users" />
+									<arg line="sapper export --entry view" />
 								</exec>
 								<delete dir="target/classes/assets" />
 								<copy todir="target/classes/assets">
@@ -418,7 +443,7 @@
 							<resources>
 								<resource>
 									<directory>src/main/resources</directory>
-									<filtering>true</filtering>
+									<filtering>false</filtering>
 								</resource>
 							</resources>
 						</configuration>

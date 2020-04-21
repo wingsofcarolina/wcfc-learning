@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { goto } from '@sapper/app';
   import { notifier } from '@beyonk/svelte-notifications'
-  import { user, server, select, ideaId } from '../store.js'
+  import { user, server, select, ideaId, requestReload } from '../store.js'
   import Separator from '../components/Separator.svelte'
   import User from '../components/User.svelte'
 
@@ -12,6 +12,7 @@
 
   onMount(function() {
     getUsers();
+    select.set(null);
   });
 
   const getUsers = async () => {

@@ -1,25 +1,29 @@
 version: '3'
 services:
 
-#  server:
-#    container_name: mccracken.server
-#    image: planez.co:5000/mccracken:latest
-#    ports:
-#      - "9320:9320"
-#    environment:
-#      - MODE=DEV
-#    networks:
-#     - mccracken
+  server:
+    container_name: learning.server
+    depends_on:
+      - mongodb
+    image: planez.co:5000/wcfc-learning:1.2.9
+    ports:
+      - "9322:9322"
+    volumes:
+      - ./data/tokens:/data/tokens
+    environment:
+      - MODE=DEV
+      - CALENDARID=primary
+      - SLACK=REDACTED
+    networks:
+     - learning
 
   mongodb:
-    container_name: mccracken.mongo
+    container_name: learning.mongo
     image: percona/percona-server-mongodb:3.4
-    ports:
-     - "27017:27017"
     volumes:
-     - ./data/mongo:/data/db
+      - ./data/mongo:/data/db
     networks:
-     - mccracken
+      - learning
 
 networks:
-  mccracken:
+  learning:

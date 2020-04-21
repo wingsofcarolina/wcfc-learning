@@ -8,8 +8,14 @@ mongodb: ${MONGODB!'mongodb'}
 # Operational mode, DEV or PROD
 mode: ${MODE!'PROD'}
 
-# Location of the image directory
-assetsDirectory: ${ASSETSDIR!'/'}
+# Decide if we want to sync or not
+calendarSync: ${SYNC!'true'}
+
+# Calendar ID, if sync is enabled (default is WCFC calendar)
+calendarId: ${CALENDARID!'n2u15pg1160f7ro6ucuabo2ntc@group.calendar.google.com'}
+
+# Token Path
+tokens: ${TOKENS!"/data/tokens"}
 
 # Slack target channel (default is Planez #notify channel)
 slackTarget: ${SLACK!'REDACTED'}

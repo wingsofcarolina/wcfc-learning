@@ -4,6 +4,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 
 import org.knowm.dropwizard.sundial.SundialConfiguration;
+import org.simplejavamail.api.mailer.Mailer;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -13,12 +14,14 @@ public class LearningConfiguration extends Configuration {
 	@JsonProperty String mongodb;
 	@JsonProperty String mode;
 	@JsonProperty String slackTarget;
-	@JsonProperty String assetsDirectory;
+	@JsonProperty Boolean calendarSync;
+	@JsonProperty String calendarId;
+	@JsonProperty String tokens;
 
 	@Valid
 	@NotNull
 	public SundialConfiguration sundialConfiguration = new SundialConfiguration();
-
+	
 	public String getMongodb() {
 		return mongodb;
 	}
@@ -35,8 +38,16 @@ public class LearningConfiguration extends Configuration {
 		return slackTarget;
 	}
 
-	public String getAssetsDirectory() {
-		return assetsDirectory;
+	public Boolean getCalendarSync() {
+		return calendarSync;
+	}
+
+	public String getCalendarId() {
+		return calendarId;
+	}
+
+	public String getTokens() {
+		return tokens;
 	}
 
 	@JsonProperty("sundial")

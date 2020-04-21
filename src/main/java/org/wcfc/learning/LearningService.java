@@ -4,6 +4,9 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
 import java.util.TimeZone;
 
 import javax.servlet.DispatcherType;
@@ -13,14 +16,25 @@ import org.eclipse.jetty.servlets.CrossOriginFilter;
 import org.knowm.dropwizard.sundial.SundialBundle;
 import org.knowm.dropwizard.sundial.SundialConfiguration;
 import org.knowm.sundial.SundialJobScheduler;
+import org.quartz.builders.JobBuilder;
+import org.quartz.builders.TriggerBuilder;
+import org.quartz.core.Scheduler;
+import org.quartz.jobs.JobDataMap;
+import org.quartz.jobs.JobDetail;
+import org.quartz.triggers.CronTrigger;
+import org.quartz.triggers.Trigger;
+import org.simplejavamail.api.mailer.Mailer;
+import org.simplejavamail.api.mailer.config.TransportStrategy;
+import org.simplejavamail.mailer.MailerBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
+import org.wcfc.learning.calendar.GoogleCalendar;
 import org.wcfc.learning.common.RuntimeExceptionMapper;
 import org.wcfc.learning.domain.Event;
 import org.wcfc.learning.domain.User;
 import org.wcfc.learning.domain.persistence.Persistence;
 import org.wcfc.learning.healthcheck.MinimalHealthCheck;
+import org.wcfc.learning.jobs.CleanupJob;
 import org.wcfc.learning.resources.EventResource;
 import org.wcfc.learning.resources.IdeaResource;
 import org.wcfc.learning.resources.LearningResource;
@@ -97,8 +111,8 @@ public class LearningService extends Application<LearningConfiguration> {
 		env.healthChecks().register("check", new MinimalHealthCheck());
 		
 		// Start job scheduler
-		SundialJobScheduler.startScheduler("org.wcfc.learning.jobs"); // package with annotated Jobs
-		
+		SundialJobScheduler.startScheduler("org.wcfc.learning.jobs");
+				 
 		// Now create two mandatory default users, if they don't exist
 		// Create some initial dummy data
 		User user = UserResource.createUser("Dwight Frye", "dfrye@planez.co", "wcfc123");

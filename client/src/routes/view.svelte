@@ -4,38 +4,67 @@
   import { notifier } from '@beyonk/svelte-notifications'
   import { user, server, select } from '../store.js'
   import { convert, inTheFuture, toDate, toTime, toDateTime } from '../common.js'
+
   import anchorme from 'anchorme'
   import Separator from '../components/Separator.svelte'
   import DialogTextarea from '../components/DialogTextarea.svelte'
   import { getSanitizingConverter } from 'pagedown';
+  import queryString from "query-string";
 
   let event;
   let notes = null;
   var converter = getSanitizingConverter();
+
 
   // When this page is mounted set the global server
 	// value, get a event, and then also get the
 	// currently active user (or "Anonymous" if nobody
 	// is logged in).
 	onMount(async () => {
+    server.set(''); // http://localhost:9321
+
+    let parsed = {};
+
+    if (typeof window !== 'undefined') {
+      parsed = queryString.parse(window.location.search);
+      if (parsed.eventId) {
+        select.set(parsed.eventId);
+      }
+    }
+
 		getEvent();
+    getUser();
 	});
 
+  const getUser = async () => {
+	  const response = await fetch( $server + '/api/user/current', {
+			withCredentials: true
+		});
+		if (response.ok) {
+		  const json = await response.json();
+			user.set(json);
+		} else {
+      user.set(null);
+    }
+	}
+
   const getEvent = async () => {
-    var url;
-    url = $server + '/api/event/' + $select;
-    const response = await fetch( url, {
-      method: "get",
-      withCredentials: true,
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json'
+    if ($select) {
+      var url;
+      url = $server + '/api/event/' + $select;
+      const response = await fetch( url, {
+        method: "get",
+        withCredentials: true,
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      if ( ! response.ok) {
+        notifier.danger('Generation of event list failed');
+      } else {
+        event = await response.json();
       }
-    });
-    if ( ! response.ok) {
-      notifier.danger('Generation of event list failed');
-    } else {
-      event = await response.json();
     }
   }
 
