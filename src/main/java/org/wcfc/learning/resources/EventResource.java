@@ -290,7 +290,9 @@ public class EventResource {
 			if (event.inTheFuture()) {
 				if (calendar.missing(event)) {
 					LOG.info("Syncing missing event : {}", event);
-					calendar.addEvent(event);
+					if (calendar.addEvent(event) == false) {
+						Slack.instance().sendMessage("Event ID " + event.getEventId() + " failed to sync during startup");
+					}
 				}
 			}
 		}

@@ -41,7 +41,7 @@ public class Slack {
 	
 	public void sendMessage(String msg) {
 		if (msg != null) {
-			LOG.info("Sending : LEARN : {}", msg);
+			LOG.info("LEARN : {}", msg);
 			if (config.getMode().equals("PROD") ) {
 				MessageRequest message = MessageRequest.builder()
 		                .username("roboslack")

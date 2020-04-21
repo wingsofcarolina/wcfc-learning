@@ -6,6 +6,7 @@ import com.google.api.client.extensions.jetty.auth.oauth2.LocalServerReceiver;
 import com.google.api.client.googleapis.auth.oauth2.GoogleAuthorizationCodeFlow;
 import com.google.api.client.googleapis.auth.oauth2.GoogleClientSecrets;
 import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
+import com.google.api.client.googleapis.json.GoogleJsonResponseException;
 import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.JsonFactory;
 import com.google.api.client.json.jackson2.JacksonFactory;
@@ -22,6 +23,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.net.SocketTimeoutException;
 import java.security.GeneralSecurityException;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -83,8 +85,10 @@ public class GoogleCalendar {
 	}
 	
 	public boolean addEvent(org.wcfc.learning.domain.Event learningEvent) {
+		
 		long minutesDuration = (long) (learningEvent.getDuration() * 60);
-		String eventId = learningEvent.getUUID().replace("-", "");
+		
+		String eventId = learningEvent.getGoogleEventId();
 		
 		// Clean up the MarkDown before pushing to Google
 		Parser parser = Parser.builder().build();
@@ -118,65 +122,123 @@ public class GoogleCalendar {
 		    .setTimeZone("US/Eastern");
 		event.setEnd(end);
 		
-		try {
-			event = service.events().insert(calendarId, event).execute();
-			LOG.info("Added new event to calendar : {}", learningEvent);
-		} catch (IOException e) {
-			LOG.info("Failed to add new event to calendar : {}", learningEvent);
-			e.printStackTrace();
-			return false;
+		// Since Google sometimes gives weird timeout errors, lets
+		// give it more than one shot.
+		boolean success = false;
+		for (int i = 0; i < 3; i++) {
+			try {
+				event = service.events().insert(calendarId, event).execute();
+				success = true;
+			} catch (GoogleJsonResponseException e) {
+				switch (e.getStatusCode()) {
+				case 409 :
+					// We had a conflict, and we don't care so lets just
+					// re-ID the event and try again
+					learningEvent.renewUUID();
+					event.setId(learningEvent.getGoogleEventId());
+					break;
+				default:
+					e.printStackTrace();
+					break;
+				}
+			} catch (SocketTimeoutException e) {
+				// Silently (mostly) ignore, and retry
+				LOG.debug("Socket timeout exception adding id : " + learningEvent.getEventId());
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		}
-		return true;
+		
+		// See if we succeeded in stuffing it into the calendar
+		if (success) {
+			LOG.info("Added new event to calendar : {}", learningEvent);
+		} else {
+			LOG.info("Failed to add new event to calendar : {}", learningEvent);
+		}
+
+		return success;
 	}
-	
 
 	public boolean updateEvent(org.wcfc.learning.domain.Event learningEvent) {
 		
 		long minutesDuration = (long) (learningEvent.getDuration() * 60);
 
-		String eventId = learningEvent.getUUID().replace("-", "");
+		String eventId = learningEvent.getGoogleEventId();
 		
 		// Retrieve the event from the API
+		LOG.info("Retrieving : {}", learningEvent);
+		Event event;
 		try {
-			LOG.info("Retrieving : {}", learningEvent);
-			Event event = service.events().get(calendarId, eventId).execute();
-			LOG.info("Retrieved  : {}", event);
-			
-			// Clean up the MarkDown before pushing to Google
-			Parser parser = Parser.builder().build();
-			Node document = parser.parse(learningEvent.getDescription());
-			TextContentRenderer renderer = TextContentRenderer.builder().build();
-			String description = renderer.render(document) +
-					"\n\nWCFC Learning Center Link :\n" + config.getServer() + "/view?eventId=" + learningEvent.getEventId() +
-					"\n\nFor full event details go to the Learning Center"; 
-			
-			// Make any changes
-			event.setSummary(learningEvent.getTitle())
-			    .setDescription(description);
-			
-			DateTime startDateTime = new DateTime(toEventDateTime(learningEvent.getEventDate()));
-			EventDateTime start = new EventDateTime()
-			    .setDateTime(startDateTime)
-			    .setTimeZone("US/Eastern");
-			event.setStart(start);
-
-			DateTime endDateTime = new DateTime(toEventDateTime(learningEvent.getEventDate().plusMinutes(minutesDuration)));
-			EventDateTime end = new EventDateTime()
-			    .setDateTime(endDateTime)
-			    .setTimeZone("US/Eastern");
-			event.setEnd(end);
-			
-			// Update the event
-			service.events().update(calendarId, event.getId(), event).execute();
-			
-			LOG.info("Updated event in calendar : {}", learningEvent);
-
-			return true;
-		} catch (IOException e) {
-			LOG.info("Failed to update event in calendar : {}", learningEvent);
-			e.printStackTrace();
-			return false;
+			event = service.events().get(calendarId, eventId).execute();
+		} catch (IOException e1) {
+			// Event was not found, so lets try adding
+			return addEvent(learningEvent);
 		}
+		
+		// Else we found it, and can continue the update
+		LOG.info("Retrieved  : {}", event);
+		
+		// Clean up the MarkDown before pushing to Google
+		Parser parser = Parser.builder().build();
+		Node document = parser.parse(learningEvent.getDescription());
+		TextContentRenderer renderer = TextContentRenderer.builder().build();
+		String description = renderer.render(document) +
+				"\n\nWCFC Learning Center Link :\n" + config.getServer() + "/view?eventId=" + learningEvent.getEventId() +
+				"\n\nFor full event details go to the Learning Center"; 
+		
+		// Make any changes
+		event.setSummary(learningEvent.getTitle())
+		    .setDescription(description);
+		
+		DateTime startDateTime = new DateTime(toEventDateTime(learningEvent.getEventDate()));
+		EventDateTime start = new EventDateTime()
+		    .setDateTime(startDateTime)
+		    .setTimeZone("US/Eastern");
+		event.setStart(start);
+
+		DateTime endDateTime = new DateTime(toEventDateTime(learningEvent.getEventDate().plusMinutes(minutesDuration)));
+		EventDateTime end = new EventDateTime()
+		    .setDateTime(endDateTime)
+		    .setTimeZone("US/Eastern");
+		event.setEnd(end);
+		
+		// Since Google sometimes gives weird timeout errors, lets
+		// give it more than one shot.
+		boolean success = false;
+		for (int i = 0; i < 3; i++) {
+			try {
+				service.events().update(calendarId, event.getId(), event).execute();
+				success = true;
+			} catch (GoogleJsonResponseException e) {
+				switch (e.getStatusCode()) {
+				case 409 :
+					// We had a conflict, and we don't care so lets just
+					// re-ID the event and try again
+					learningEvent.renewUUID();
+					event.setId(learningEvent.getGoogleEventId());
+					break;
+				default:
+					e.printStackTrace();
+					break;
+				}
+			} catch (SocketTimeoutException e) {
+				// Silently (mostly) ignore, and retry
+				LOG.debug("Socket timeout exception updating id : " + learningEvent.getEventId());
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		}
+		
+		// See if we succeeded in stuffing it into the calendar
+		if (success) {
+			LOG.info("Added new event to calendar : {}", learningEvent);
+		} else {
+			LOG.info("Failed to add new event to calendar : {}", learningEvent);
+		}
+		
+		return success;
 	}
 	
 	private String toEventDateTime(LocalDateTime ldt) {

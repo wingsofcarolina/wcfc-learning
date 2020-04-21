@@ -52,21 +52,24 @@ public class Event {
 		this.uuid = UUID.randomUUID().toString();
 	}
 	
-	public Long getEventId() {
+	public void renewUUID() {
+		uuid = UUID.randomUUID().toString();
+		this.save();
+	}
+	
+	@JsonIgnore
+	public String getGoogleEventId() {
 		if (uuid == null) {
-			// TODO : Remove the following 2 lines after the migration has been performed
 			uuid = UUID.randomUUID().toString();
-			this.save();
 		}
+		return uuid.replace("-", "");
+	}
+	
+	public Long getEventId() {
 		return eventId;
 	}
 
 	public String getUUID() {
-		if (uuid == null) {
-			// TODO : Remove the following 2 lines after the migration has been performed
-			uuid = UUID.randomUUID().toString();
-			this.save();
-		}
 		return uuid;
 	}
 	
