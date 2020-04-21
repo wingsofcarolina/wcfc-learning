@@ -10,12 +10,10 @@ import org.knowm.sundial.annotations.CronTrigger;
 import org.knowm.sundial.exceptions.JobInterruptException;
 import org.simplejavamail.api.email.Email;
 import org.simplejavamail.api.mailer.Mailer;
-import org.simplejavamail.api.mailer.config.TransportStrategy;
 import org.simplejavamail.email.EmailBuilder;
-import org.simplejavamail.mailer.MailerBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
+import org.wcfc.learning.LearningService;
 import org.wcfc.learning.domain.User;
 import org.wcfc.learning.resources.Slack;
 
@@ -25,14 +23,7 @@ public class CleanupJob extends Job {
 	private Mailer mailer;
 	
 	public CleanupJob() {
-		mailer = MailerBuilder.withSMTPServerHost("smtp.gmail.com")
-				.withSMTPServerPort(587)
-				.withSMTPServerUsername("dwight@openweave.org")
-				.withSMTPServerPassword("qzmuldbftdgxkvbb")
-				.withTransportStrategy(TransportStrategy.SMTP_TLS)
-		        //.withDebugLogging(true)
-				.async()
-		        .buildMailer();
+		mailer = (Mailer)LearningService.getInstance(LearningService.Singleton.MAILER);
 	}
 
 	@Override

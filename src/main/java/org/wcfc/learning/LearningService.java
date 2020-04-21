@@ -1,14 +1,11 @@
 package org.wcfc.learning;
 
 import java.text.SimpleDateFormat;
-import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.EnumSet;
-import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.TimeZone;
-
 import javax.servlet.DispatcherType;
 import javax.servlet.FilterRegistration;
 
@@ -16,25 +13,17 @@ import org.eclipse.jetty.servlets.CrossOriginFilter;
 import org.knowm.dropwizard.sundial.SundialBundle;
 import org.knowm.dropwizard.sundial.SundialConfiguration;
 import org.knowm.sundial.SundialJobScheduler;
-import org.quartz.builders.JobBuilder;
-import org.quartz.builders.TriggerBuilder;
-import org.quartz.core.Scheduler;
-import org.quartz.jobs.JobDataMap;
-import org.quartz.jobs.JobDetail;
-import org.quartz.triggers.CronTrigger;
-import org.quartz.triggers.Trigger;
 import org.simplejavamail.api.mailer.Mailer;
 import org.simplejavamail.api.mailer.config.TransportStrategy;
 import org.simplejavamail.mailer.MailerBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.wcfc.learning.calendar.CalendarService;
 import org.wcfc.learning.calendar.GoogleCalendar;
 import org.wcfc.learning.common.RuntimeExceptionMapper;
-import org.wcfc.learning.domain.Event;
 import org.wcfc.learning.domain.User;
 import org.wcfc.learning.domain.persistence.Persistence;
 import org.wcfc.learning.healthcheck.MinimalHealthCheck;
-import org.wcfc.learning.jobs.CleanupJob;
 import org.wcfc.learning.resources.EventResource;
 import org.wcfc.learning.resources.IdeaResource;
 import org.wcfc.learning.resources.LearningResource;
@@ -50,6 +39,10 @@ import io.dropwizard.setup.Environment;
 
 public class LearningService extends Application<LearningConfiguration> {
 	private static final Logger LOG = LoggerFactory.getLogger(LearningService.class);
+	
+	public enum Singleton { MAILER, CALENDAR, CALENDAR_SERVICE };
+	
+	private static Map<Singleton, Object> instances = new HashMap<Singleton, Object>();
 
 	public static void main(String[] args) throws Exception {
 		LOG.info("Starting : WCFC Learning Service");
@@ -79,6 +72,10 @@ public class LearningService extends Application<LearningConfiguration> {
 		return "wcfc-learning";
 	}
 
+	public static Object getInstance(Singleton id) {
+		return instances.get(id);
+	}
+	
 	@Override
 	public void run(LearningConfiguration config, Environment env) throws Exception {
 		env.jersey().setUrlPattern("/api/*");
@@ -102,6 +99,23 @@ public class LearningService extends Application<LearningConfiguration> {
 		if (config.getMode().contentEquals("PROD")) {
 			env.jersey().register(new RuntimeExceptionMapper());
 		}
+		
+		// Set up the mailer singleton
+		Mailer mailer = MailerBuilder.withSMTPServerHost("smtp.gmail.com")
+				.withSMTPServerPort(587)
+				.withSMTPServerUsername("dwight@openweave.org")
+				.withSMTPServerPassword("qzmuldbftdgxkvbb")
+				.withTransportStrategy(TransportStrategy.SMTP_TLS)
+		        //.withDebugLogging(true)
+				.async()
+		        .buildMailer();
+		instances.put(Singleton.MAILER, mailer);
+		
+		// Set up calendar queue singleton
+		GoogleCalendar calendar = new GoogleCalendar(config);
+		instances.put(Singleton.CALENDAR, calendar);
+		CalendarService calendarService = new CalendarService(calendar);
+		instances.put(Singleton.CALENDAR_SERVICE, calendarService);
 		
 		// Now set up the API
 		env.jersey().register(new LearningResource(config));
@@ -127,6 +141,9 @@ public class LearningService extends Application<LearningConfiguration> {
 			user.setAdmin(true);
 			user.save();
 		}
+		
+		// The world is set up, so start managing async services
+        env.lifecycle().manage(calendarService);
 	}
 	
 	private void configureCors(Environment environment) {

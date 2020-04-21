@@ -1,26 +1,17 @@
 package org.wcfc.learning.resources;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.net.URL;
 import java.security.GeneralSecurityException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-import java.util.Enumeration;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
-import java.util.jar.Attributes;
-import java.util.jar.JarFile;
-import java.util.jar.Manifest;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.CookieParam;
 import javax.ws.rs.DELETE;
@@ -35,22 +26,17 @@ import javax.ws.rs.core.Response;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.text.StringEscapeUtils;
-import org.simplejavamail.api.email.Email;
-import org.simplejavamail.api.mailer.Mailer;
-import org.simplejavamail.api.mailer.config.TransportStrategy;
-import org.simplejavamail.email.EmailBuilder;
-import org.simplejavamail.mailer.MailerBuilder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import org.wcfc.learning.LearningConfiguration;
+import org.wcfc.learning.LearningService;
 import org.wcfc.learning.authentication.AuthUtils;
 import org.wcfc.learning.authentication.AuthenticationException;
+import org.wcfc.learning.calendar.CalendarService;
 import org.wcfc.learning.calendar.GoogleCalendar;
 import org.wcfc.learning.domain.Event;
 import org.wcfc.learning.domain.User;
-import org.wcfc.learning.responses.Response404;
-
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 
@@ -64,7 +50,7 @@ public class EventResource {
 	private static LearningConfiguration config;
 	private SimpleDateFormat dateFormatGmt;
 	private DateTimeFormatter formatter;
-	private GoogleCalendar calendar;
+	private CalendarService calendarService;
 	
 	@SuppressWarnings("static-access")
 	public EventResource(LearningConfiguration config) throws IOException, GeneralSecurityException {
@@ -75,11 +61,8 @@ public class EventResource {
 		dateFormatGmt.setTimeZone(TimeZone.getTimeZone("GMT"));
 		formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 		
-		// See if we can hook up to a calendar
-		
-		// Initialize the calendar object
-		calendar = new GoogleCalendar(config);
-		calendar.report();
+		// Initialize the calendar
+		calendarService = (CalendarService) LearningService.getInstance(LearningService.Singleton.CALENDAR_SERVICE);
 		if (config.getCalendarSync()) {
 			this.sync();
 		}
@@ -128,18 +111,13 @@ public class EventResource {
 	
 			Event event = new Event(user, title, description, dateTime, duration, join, payment);
 			event.save();
+			Slack.instance().sendMessage("Event ID " + event.getEventId() + " added by " + user.getEmail());
 
 			// Add to the Google calendar
 			if (config.getCalendarSync()) {
-				if (calendar.addEvent(event) == true) {
-					Slack.instance().sendMessage("Google calendar event for ID " + event.getEventId() + " successfully added");
-				} else {
-					Slack.instance().sendMessage("Google calendar event for ID " + event.getEventId() + " FAILED to add");
-					return Response.status(403).entity(event).build();
-				}
+				calendarService.addEvent(event);
 			}
 			
-			Slack.instance().sendMessage("Event ID " + event.getEventId() + " added by " + user.getEmail());
 			return Response.ok().entity(event).build();
 		} catch (DateTimeParseException ex) {
 			return Response.status(402).build();
@@ -174,17 +152,11 @@ public class EventResource {
 			event.setEventDate(dateTime);
 			event.setDuration(duration);
 			event.save();
-
 			Slack.instance().sendMessage("Event ID " + event.getEventId() + " updated by " + user.getEmail());
 			
 			// Update the event in the club Google calendar
 			if (config.getCalendarSync()) {
-				if (calendar.updateEvent(event) == true) {
-					Slack.instance().sendMessage("Google calendar event for ID " + event.getEventId() + " successfully updated");
-				} else {
-					Slack.instance().sendMessage("Google calendar event for ID " + event.getEventId() + " FAILED to update");
-					return Response.status(403).entity(event).build();
-				}
+				calendarService.updateEvent(event);
 			}
 		} else {
 			Slack.instance().sendMessage("Updating of event ID " + event.getEventId() + " by " + user.getEmail() + " DENIED, no permission!");
@@ -233,7 +205,7 @@ public class EventResource {
 		
 		// Remove event from the Google calendar
 		if (config.getCalendarSync()) {
-			calendar.deleteEvent(event);
+			calendarService.deleteEvent(event);
 		}
 
 		Slack.instance().sendMessage("Event ID " + event.getEventId() + " deleted by " + user.getEmail());
@@ -285,25 +257,14 @@ public class EventResource {
 	}
 
 	public void sync() throws IOException {
+		GoogleCalendar calendar = (GoogleCalendar) LearningService.getInstance(LearningService.Singleton.CALENDAR);
 		List<Event> events = Event.getAllEvents();
 		for (Event event : events) {
 			if (event.inTheFuture()) {
 				if (calendar.missing(event)) {
 					LOG.info("Syncing missing event : {}", event);
-					if (calendar.addEvent(event) == false) {
-						Slack.instance().sendMessage("Event ID " + event.getEventId() + " failed to sync during startup");
-					}
+					calendarService.addEvent(event);
 				}
-			}
-		}
-	}
-
-	public void clean() throws IOException {
-		List<Event> events = Event.getAllEvents();
-		for (Event event : events) {
-			if ( ! calendar.missing(event)) {
-				System.out.println("Cleaning event : " + event);
-				calendar.deleteEvent(event);
 			}
 		}
 	}

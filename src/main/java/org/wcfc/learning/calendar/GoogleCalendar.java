@@ -89,13 +89,15 @@ public class GoogleCalendar {
 		long minutesDuration = (long) (learningEvent.getDuration() * 60);
 		
 		String eventId = learningEvent.getGoogleEventId();
-		
+		LOG.info("Adding : {}", eventId);
+
 		// Clean up the MarkDown before pushing to Google
 		Parser parser = Parser.builder().build();
 		Node document = parser.parse(learningEvent.getDescription());
 		TextContentRenderer renderer = TextContentRenderer.builder().build();
+		String url = config.getServer() + "/view?eventId=" + learningEvent.getEventId();
 		String description = renderer.render(document) +
-				"\n\nWCFC Learning Center Link :\n" + config.getServer() + "/view?eventId=" + learningEvent.getEventId() +
+				"\n\nWCFC Learning Center Link :\n<a href=" + url + ">" + url + "</a>" +
 				"\n\nFor full event details go to the Learning Center"; 
 		
 		// Create the organizer
@@ -127,20 +129,13 @@ public class GoogleCalendar {
 		boolean success = false;
 		for (int i = 0; i < 3; i++) {
 			try {
+				LOG.info("Add attempt #{}", i);
 				event = service.events().insert(calendarId, event).execute();
 				success = true;
+				break;
 			} catch (GoogleJsonResponseException e) {
-				switch (e.getStatusCode()) {
-				case 409 :
-					// We had a conflict, and we don't care so lets just
-					// re-ID the event and try again
-					learningEvent.renewUUID();
-					event.setId(learningEvent.getGoogleEventId());
-					break;
-				default:
-					e.printStackTrace();
-					break;
-				}
+				LOG.info("Failed on attempt {} with code {}", i, e.getStatusCode());
+				e.printStackTrace();
 			} catch (SocketTimeoutException e) {
 				// Silently (mostly) ignore, and retry
 				LOG.debug("Socket timeout exception adding id : " + learningEvent.getEventId());
@@ -165,7 +160,8 @@ public class GoogleCalendar {
 		long minutesDuration = (long) (learningEvent.getDuration() * 60);
 
 		String eventId = learningEvent.getGoogleEventId();
-		
+		LOG.info("Updating : {}", eventId);
+
 		// Retrieve the event from the API
 		LOG.info("Retrieving : {}", learningEvent);
 		Event event;
@@ -183,8 +179,9 @@ public class GoogleCalendar {
 		Parser parser = Parser.builder().build();
 		Node document = parser.parse(learningEvent.getDescription());
 		TextContentRenderer renderer = TextContentRenderer.builder().build();
+		String url = config.getServer() + "/view?eventId=" + learningEvent.getEventId();
 		String description = renderer.render(document) +
-				"\n\nWCFC Learning Center Link :\n" + config.getServer() + "/view?eventId=" + learningEvent.getEventId() +
+				"\n\nWCFC Learning Center Link :\n<a href=" + url + ">" + url + "</a>" +
 				"\n\nFor full event details go to the Learning Center"; 
 		
 		// Make any changes
@@ -210,18 +207,10 @@ public class GoogleCalendar {
 			try {
 				service.events().update(calendarId, event.getId(), event).execute();
 				success = true;
+				break;
 			} catch (GoogleJsonResponseException e) {
-				switch (e.getStatusCode()) {
-				case 409 :
-					// We had a conflict, and we don't care so lets just
-					// re-ID the event and try again
-					learningEvent.renewUUID();
-					event.setId(learningEvent.getGoogleEventId());
-					break;
-				default:
-					e.printStackTrace();
-					break;
-				}
+				LOG.info("Failed on attempt {} with code {}", i, e.getStatusCode());
+				e.printStackTrace();
 			} catch (SocketTimeoutException e) {
 				// Silently (mostly) ignore, and retry
 				LOG.debug("Socket timeout exception updating id : " + learningEvent.getEventId());
@@ -248,7 +237,7 @@ public class GoogleCalendar {
 	}
 
 	public void deleteEvent(org.wcfc.learning.domain.Event learningEvent) {
-		String eventId = learningEvent.getUUID().replace("-", "");
+		String eventId = learningEvent.getGoogleEventId();
 		LOG.info("Deleting : {}", eventId);
 		try {
 			service.events().delete(calendarId, eventId).execute();

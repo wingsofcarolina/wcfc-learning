@@ -33,6 +33,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 
 import org.wcfc.learning.LearningConfiguration;
+import org.wcfc.learning.LearningService;
 import org.wcfc.learning.authentication.AuthUtils;
 import org.wcfc.learning.authentication.AuthenticationException;
 import org.wcfc.learning.authentication.HashUtils;
@@ -60,14 +61,7 @@ public class UserResource {
 		dateFormatGmt = new SimpleDateFormat("yyyy-MMM-dd HH:mm:ss");
 		dateFormatGmt.setTimeZone(TimeZone.getTimeZone("GMT"));
 		
-		mailer = MailerBuilder.withSMTPServerHost("smtp.gmail.com")
-				.withSMTPServerPort(587)
-				.withSMTPServerUsername("dwight@openweave.org")
-				.withSMTPServerPassword("qzmuldbftdgxkvbb")
-				.withTransportStrategy(TransportStrategy.SMTP_TLS)
-		        //.withDebugLogging(true)
-				.async()
-		        .buildMailer();
+		mailer = (Mailer)LearningService.getInstance(LearningService.Singleton.MAILER);
 	}
 	
 	@GET
