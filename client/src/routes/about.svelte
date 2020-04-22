@@ -50,6 +50,12 @@ so your input can be considered.</strong></p>
 <hr>
 <h2>Change Log</h2>
 
+<h3>Changes in 2.0.1</h3>
+<ul>
+<li>Remove HTML escaping, as it is causing grief</li>
+<li>Add email to admins upon registration of new user</li>
+</ul>
+
 <h3>Changes in 2.0</h3>
 <ul>
 <li>Make Google Calendar updates asynchronous to stop blocking UI</li>
