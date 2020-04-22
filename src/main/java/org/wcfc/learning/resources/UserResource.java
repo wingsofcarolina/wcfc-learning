@@ -170,6 +170,9 @@ public class UserResource {
 
 		User user = createUser(name, address, password);
 		if (user != null) {
+			// Send notification email to all admins
+			notifyAdmins(user);
+			
 			LOG.info("New user : {} ({})", user.getName(), user.getEmail());
 			Slack.instance().sendMessage("New user needing approval : " + user.getName() + " (" + user.getEmail() + ")");
 			return Response.ok().build();
@@ -392,6 +395,31 @@ public class UserResource {
 	/////////////////////////////////////////////////////////////////////////////
 	// Utility methods
 	/////////////////////////////////////////////////////////////////////////////
+	
+	private void notifyAdmins(User newUser) {
+		List<User> users = User.getAllUsers();
+		
+		for (User user : users) {
+			if (user.isAdmin()) {
+				Email email = EmailBuilder.startingBlank()
+				        .to(user.getName(), user.getEmail())
+				        .from("Dwight Frye", "dfrye@planez.co")
+				        .withReplyTo("Dwight Frye", "dfrye@planez.co")
+				        .withSubject("WCFC Learning System Approval Request")
+				        .withHTMLText("<b>The user " + user.getName() + " has requested to be registered!</b><p>\n" +
+		    			  "To either approve or deny the request, click <a href=" + config.getServer() + "/users>HERE</a> to respond to the registration.<br>\n" +
+				          "<b>NOTE</b> : You <em>must</em> be logged in as an administrative user for the link to work.<p>" +
+		    			  "<em>You are getting this email because you are an administrator of the system. When<br>\n" +
+		    			  "in doubt as to to the proper action you can contact <a href=mailto:dfrye@planez.co>Dwight Frye</a> for assistance.</em><p>\n"
+		    			  )
+				        .withPlainText("Please view this email in a modern email client!")
+				        .withHeader("X-Priority", 5)
+				        .buildEmail();
+		
+				mailer.sendMail(email);
+			}
+		}
+	}
 	
 	private boolean isValid(String email) {
 		String regex = "^[\\w-_\\.+]*[\\w-_\\.]\\@([\\w]+\\.)+[\\w]+[\\w]$";

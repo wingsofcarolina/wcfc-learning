@@ -1,6 +1,6 @@
 {
   "name": "Learning",
-  "version": "1.2.7",
+  "version": "2.0.1",
   "description": "A learning system for the Wings of Carolina flying club.",
   "scripts": {
     "dev": "sapper dev",

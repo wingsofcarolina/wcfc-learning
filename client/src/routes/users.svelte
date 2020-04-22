@@ -11,9 +11,23 @@
   let targetId = null;
 
   onMount(function() {
+    server.set(''); // http://localhost:9321
     getUsers();
+    getUser();
     select.set(null);
   });
+
+  const getUser = async () => {
+	  const response = await fetch( $server + '/api/user/current', {
+			withCredentials: true
+		});
+		if (response.ok) {
+		  const json = await response.json();
+			user.set(json);
+		} else {
+      user.set(null);
+    }
+	}
 
   const getUsers = async () => {
     var url;
