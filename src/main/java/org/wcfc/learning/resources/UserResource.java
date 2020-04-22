@@ -406,7 +406,7 @@ public class UserResource {
 				        .from("Dwight Frye", "dfrye@planez.co")
 				        .withReplyTo("Dwight Frye", "dfrye@planez.co")
 				        .withSubject("WCFC Learning System Approval Request")
-				        .withHTMLText("<b>The user " + user.getName() + " has requested to be registered!</b><p>\n" +
+				        .withHTMLText("<b>The user " + newUser.getName() + " has requested to be registered!</b><p>\n" +
 		    			  "To either approve or deny the request, click <a href=" + config.getServer() + "/users>HERE</a> to respond to the registration.<br>\n" +
 				          "<b>NOTE</b> : You <em>must</em> be logged in as an administrative user for the link to work.<p>" +
 		    			  "<em>You are getting this email because you are an administrator of the system. When<br>\n" +
