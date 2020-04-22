@@ -25,7 +25,6 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.text.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -98,8 +97,8 @@ public class EventResource {
 		Jws<Claims> claims = AuthUtils.instance().validateCookie(cookie);
 		User user = User.getWithClaims(claims);
 		
-		String title = StringEscapeUtils.escapeHtml4(request.get("title"));
-		String description = StringEscapeUtils.escapeHtml4(request.get("description")); 
+		String title = request.get("title");
+		String description = request.get("description"); 
 		String eventDate = request.get("eventDate");
 		String eventTime = request.get("eventTime"); 
 		Float duration = Float.parseFloat(request.get("duration"));
@@ -136,8 +135,8 @@ public class EventResource {
 		User user = User.getWithClaims(claims);
 		Event event = Event.getByEventId(id);
 		if (user.isAdmin() || user.getUserId().equals(event.getPresenter().getUserId())) {
-			String title = StringEscapeUtils.escapeHtml4(request.get("title"));
-			String description = StringEscapeUtils.escapeHtml4(request.get("description")); 
+			String title = request.get("title");
+			String description = request.get("description"); 
 			String eventDate = request.get("eventDate");
 			String eventTime = request.get("eventTime"); 
 			Float duration = Float.parseFloat(request.get("duration"));
@@ -177,7 +176,7 @@ public class EventResource {
 		User user = User.getWithClaims(claims);
 		Event event = Event.getByEventId(id);
 		if (user.isAdmin() || user.equals(event.getPresenter())) {
-			String notes = StringEscapeUtils.escapeHtml4(request.get("notes"));
+			String notes = request.get("notes");
 	
 			event.setNotes(notes);
 			event.save();
