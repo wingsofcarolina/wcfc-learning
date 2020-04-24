@@ -50,6 +50,12 @@ so your input can be considered.</strong></p>
 <hr>
 <h2>Change Log</h2>
 
+<h3>Changes in 2.0.2</h3>
+<ul>
+<li>Reverse the order of past events, newest first</li>
+<li>Clear fields when clicking on add event from the view page</li>
+</ul>
+
 <h3>Changes in 2.0.1</h3>
 <ul>
 <li>Remove HTML escaping, as it is causing grief</li>
