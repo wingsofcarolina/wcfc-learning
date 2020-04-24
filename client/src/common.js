@@ -7,7 +7,7 @@ export function convert(rawText) {
   return rawMarkup.replace(/^(?:<p>)?(.*?)(?:<\/p>)?$/, "$1")
 }
 
-function jsDate(ldt) {
+export function jsDate(ldt) {
   let date = new Date(ldt[0],ldt[1]-1,ldt[2]);
   date.setHours(ldt[3]);
   date.setMinutes(ldt[4]);

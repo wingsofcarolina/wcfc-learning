@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte'
 	import { goto } from '@sapper/app'
 	import { notifier } from '@beyonk/svelte-notifications'
-	import { convert, inTheFuture } from '../common.js'
+	import { convert, inTheFuture, jsDate } from '../common.js'
 	import { version, lastCheck, allowReload, requestReload, user, server, select, ideaId } from '../store.js'
 	import anchorme from 'anchorme'
 	import { getSanitizingConverter } from 'pagedown'
@@ -20,6 +20,7 @@
 	var converter = getSanitizingConverter();
 
 	$: data = null;
+  $: reverseData = null;
 
 	let id = null;
 	var show = false;
@@ -108,6 +109,10 @@
       notifier.danger('Generation of event list failed');
     } else {
       data = await response.json();
+			// Now create a reverse-sorted copy
+		  reverseData = data.slice().sort((a, b) => jsDate(b.eventDate) - jsDate(a.eventDate));
+			console.log('Data         : ', data);
+			console.log('Reverse Data : ', reverseData);
     }
   }
 
@@ -194,7 +199,7 @@
 
 	<div class=events>
 		<Event header />
-		{#each data as event }
+		{#each reverseData as event }
 			{#if ! inTheFuture(event)}
 				<Event event={event} on:message={handleIdeaEvent} />
 			{/if}
