@@ -17,7 +17,7 @@
   let id = null;
   let title = null;
   let join = null;
-  let duration = "1.5";
+  let duration = "1.0";
   let description = null;
   let payment = null;
   let eventDate = null;
@@ -166,7 +166,7 @@
     } else {
       var stuff = await response.json();
       notifier.success('Successfully added Event ' + stuff.eventId);
-      select.set(stuff.eventId)
+      select.set(stuff.eventId);
       goto("/view");
     }
   }
@@ -250,7 +250,7 @@
 	}
   // Dialog support (end)
 
-  function reload_dialog() { 
+  function reload_dialog() {
 		var el = document.getElementById("reload_dialog");
 		if (el) el.style.visibility = "visible";
 	}

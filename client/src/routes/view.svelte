@@ -64,6 +64,7 @@
         notifier.danger('Generation of event list failed');
       } else {
         event = await response.json();
+        select.set(null);
       }
     }
   }
