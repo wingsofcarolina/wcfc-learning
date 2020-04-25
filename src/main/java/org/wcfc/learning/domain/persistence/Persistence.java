@@ -41,6 +41,7 @@ public class Persistence {
 
 			// Create DAOs
 			daoStore.put(User.class, new UserDAO(datastore));
+			daoStore.put(UserStat.class, new UserStatDAO(datastore));
 			daoStore.put(Event.class, new EventDAO(datastore));
 			daoStore.put(Idea.class, new IdeaDAO(datastore));
 			daoStore.put(ResetRequest.class, new ResetRequestDAO(datastore));

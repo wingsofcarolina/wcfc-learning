@@ -5,6 +5,7 @@ import java.net.URI;
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
@@ -12,12 +13,14 @@ import java.util.UUID;
 
 import javax.ws.rs.CookieParam;
 import javax.ws.rs.GET;
+import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
 import javax.ws.rs.core.Cookie;
 import javax.ws.rs.core.MediaType;
+import javax.ws.rs.core.NewCookie;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.UriBuilder;
 
@@ -39,6 +42,7 @@ import org.wcfc.learning.authentication.AuthenticationException;
 import org.wcfc.learning.authentication.HashUtils;
 import org.wcfc.learning.domain.ResetRequest;
 import org.wcfc.learning.domain.User;
+import org.wcfc.learning.domain.UserStat;
 import org.wcfc.learning.responses.Response404;
 import org.wcfc.learning.responses.Response500;
 
@@ -145,11 +149,28 @@ public class UserResource {
 	@GET
 	@Path("current")
 	@Produces(MediaType.APPLICATION_JSON)
-	public Response currentUser(@CookieParam("wcfc.learning.token") Cookie cookie) throws Exception {
-		LOG.debug("Cookie : {}", cookie);
+	public Response currentUser(@HeaderParam("User-Agent") String userAgent,
+			@CookieParam("wcfc.tracking.token") Cookie tracker,
+			@CookieParam("wcfc.learning.token") Cookie cookie) throws Exception {
+		
+		LOG.info("wcfc.learning.token : {}", cookie);
+		LOG.info("wcfc.tracking.token : {}", tracker);
+		LOG.info("Browser User-Agent  : {}", userAgent);
+		
 		User user = AuthUtils.getUserFromCookie(cookie);
 		LOG.debug("Asking for current user : {}", user);
-		return Response.ok().entity(user).build();
+		if (tracker == null) {
+			// This is a new user, note them and return a tracker cookie
+			UserStat stat = new UserStat(userAgent);
+			stat.save();
+			LOG.info("New user seen : {}", userAgent);
+		}
+
+		// Always update the tracking token with the latest "seen" date
+		boolean secure = config.getMode().compareTo("DEV") == 0 ? false : true;
+		NewCookie cookies = new NewCookie("wcfc.tracking.token", LocalDateTime.now().toString(), "/", "", "WCFC Tracker", -1, secure, true);
+
+		return Response.ok().entity(user).cookie(cookies).build();
 	}
 
 	@POST

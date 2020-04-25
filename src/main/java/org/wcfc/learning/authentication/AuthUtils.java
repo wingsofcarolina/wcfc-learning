@@ -127,11 +127,11 @@ public class AuthUtils {
 	}
 
 	public NewCookie generateCookie(User user) {
-		return new NewCookie("wcfc.learning.token", generateToken(user), "/", "", "Oral Prep ID", -1, false, true);
+		return new NewCookie("wcfc.learning.token", generateToken(user), "/", "", "WCFC Learning ID", -1, false, true);
 	}
 
 	public NewCookie removeCookie() {
-		return new NewCookie("wcfc.learning.token", null, "/", "", "Oral Prep ID", 0, false, true);
+		return new NewCookie("wcfc.learning.token", null, "/", "", "WCFC Learning ID", 0, false, true);
 	}
 	
 	public static User getUserFromCookie(Cookie cookie) {
