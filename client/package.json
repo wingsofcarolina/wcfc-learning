@@ -13,6 +13,8 @@
   },
   "dependencies": {
     "compression": "^1.7.1",
+    "js-cookie": "^2.2.1",
+    "js-cookies": "^1.0.4",
     "jsuites": "^2.7.1",
     "page": "^1.11.5",
     "pagedown": "^1.1.0",

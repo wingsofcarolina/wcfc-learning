@@ -25,6 +25,21 @@ online events they are hosting. This system was created in the wake of the 2019/
 COVID-19 pandemic to support continuing training while flight operations at the
 club have been shut down. </p>
 
+<h2>Cookies</h2>
+
+<p> This site uses two cookies, and one piece of local storage. One cookie is a
+simple tracking cookie used to indicate that the browser has touched the site at
+least once in the past. Another cookie is used to store a cryptographically
+secure login token identifying the user to the site. The one local storage item
+indicates whether the user has seen the cookie usage banner as is now required
+by the <a target='_blank' href='https://www.cookielaw.org/the-cookie-law/'>
+European Union</a>. </p>
+
+<p> <b>NOTE</b> : By continuing to use this site you implicitly agree to the use
+of this storage  on your device. </p>
+
+<h2>Technology</h2>
+
 <p> This tool is built using the <i>Svelte</i> JavaScript framework. The
 back-end is  built using the Java <i>DropWizard</i> restful server framework.
 Both are delivered as a unit in a single <i>Docker</i> container. The database
@@ -49,6 +64,11 @@ so your input can be considered.</strong></p>
 
 <hr>
 <h2>Change Log</h2>
+
+<h3>Changes in 2.0.3</h3>
+<ul>
+<li>Add cookie warning to the home page/li>
+</ul>
 
 <h3>Changes in 2.0.2</h3>
 <ul>
