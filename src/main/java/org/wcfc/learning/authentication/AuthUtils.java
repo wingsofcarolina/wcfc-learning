@@ -8,7 +8,7 @@ import javax.ws.rs.core.NewCookie;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
+import org.wcfc.learning.LearningConfiguration;
 import org.wcfc.learning.domain.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
@@ -127,11 +127,13 @@ public class AuthUtils {
 	}
 
 	public NewCookie generateCookie(User user) {
-		return new NewCookie("wcfc.learning.token", generateToken(user), "/", "", "WCFC Learning ID", -1, false, true);
+		boolean secure = LearningConfiguration.instance().getMode().compareTo("DEV") == 0 ? false : true;
+		return new NewCookie("wcfc.learning.token", generateToken(user), "/", "", "WCFC Learning ID", -1, secure, true);
 	}
 
 	public NewCookie removeCookie() {
-		return new NewCookie("wcfc.learning.token", null, "/", "", "WCFC Learning ID", 0, false, true);
+		boolean secure = LearningConfiguration.instance().getMode().compareTo("DEV") == 0 ? false : true;
+		return new NewCookie("wcfc.learning.token", null, "/", "", "WCFC Learning ID", 0, secure, true);
 	}
 	
 	public static User getUserFromCookie(Cookie cookie) {

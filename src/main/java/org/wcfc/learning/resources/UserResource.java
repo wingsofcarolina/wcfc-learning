@@ -153,9 +153,9 @@ public class UserResource {
 			@CookieParam("wcfc.tracking.token") Cookie tracker,
 			@CookieParam("wcfc.learning.token") Cookie cookie) throws Exception {
 		
-		LOG.info("wcfc.learning.token : {}", cookie);
-		LOG.info("wcfc.tracking.token : {}", tracker);
-		LOG.info("Browser User-Agent  : {}", userAgent);
+		LOG.debug("wcfc.learning.token : {}", cookie);
+		LOG.debug("wcfc.tracking.token : {}", tracker);
+		LOG.debug("Browser User-Agent  : {}", userAgent);
 		
 		User user = AuthUtils.getUserFromCookie(cookie);
 		LOG.debug("Asking for current user : {}", user);

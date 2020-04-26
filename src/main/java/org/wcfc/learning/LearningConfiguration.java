@@ -11,13 +11,24 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.dropwizard.Configuration;
 
 public class LearningConfiguration extends Configuration {
+	
+	private static LearningConfiguration instance = null;
+	
 	@JsonProperty String mongodb;
 	@JsonProperty String mode;
 	@JsonProperty String slackTarget;
 	@JsonProperty Boolean calendarSync;
 	@JsonProperty String calendarId;
 	@JsonProperty String tokens;
+	
+	public LearningConfiguration() {
+		LearningConfiguration.instance = this;
+	}
 
+	public static LearningConfiguration instance() {
+		return instance;
+	}
+	
 	@Valid
 	@NotNull
 	public SundialConfiguration sundialConfiguration = new SundialConfiguration();
