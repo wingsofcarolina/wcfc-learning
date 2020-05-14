@@ -22,8 +22,7 @@
 		<docker.registry>planez.co:5000</docker.registry>
 		<dockerRegistry>${docker.registry}</dockerRegistry>
 		<dockerTag>${project.version}</dockerTag>
-		<dockerImage>${dockerRegistry}/${project.artifactId}:${project.version}
-		</dockerImage>
+		<dockerImage>${dockerRegistry}/${project.artifactId}:${project.version}</dockerImage>
 		<containerName>wcfc-learning</containerName>
 	</properties>
 

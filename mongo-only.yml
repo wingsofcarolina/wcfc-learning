@@ -9,7 +9,7 @@ services:
     volumes:
       - ./data/mongo:/data/db
     networks:
-      - learning
+      - wcfc-net
 
 networks:
-  learning:
+  wcfc-net:

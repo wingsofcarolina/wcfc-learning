@@ -15,7 +15,7 @@ services:
       - CALENDARID=primary
       - SLACK=REDACTED
     networks:
-     - learning
+     - wcfc-net
 
   mongodb:
     container_name: learning.mongo
@@ -23,7 +23,7 @@ services:
     volumes:
       - ./data/mongo:/data/db
     networks:
-      - learning
+      - wcfc-net
 
 networks:
-  learning:
+  wcfc-net:
